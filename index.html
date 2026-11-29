@@ -38,6 +38,12 @@ h1{font:700 22px/1.1 "Chakra Petch",Inter,sans-serif;margin:6px 0 0;letter-spaci
 .ptt.on{background:radial-gradient(circle at 35% 30%,#ff6a5e,var(--red) 70%);transform:translateY(8px);box-shadow:0 2px 0 #7a1510,0 8px 16px #0007,0 0 0 6px #e5352b55}
 .ptt.on small{color:#fff}
 .ptt:disabled{opacity:.5;cursor:default}
+.ptt.vox{box-shadow:0 10px 0 #0b0c0d,0 18px 26px #0007,0 0 0 6px #2fb34d66}
+.ptt.voxtx{background:radial-gradient(circle at 35% 30%,#ff6a5e,var(--red) 70%);color:#fff}
+.ptt.voxtx small{color:#fff}
+.ol{margin:4px 0 14px;padding-bottom:14px;border-bottom:1px solid #3a3d40}
+#olMore{margin:-6px 0 14px}#olMore input[type=range]{padding:0;accent-color:var(--body);height:32px}
+#olMore .meter{position:relative;overflow:visible}#voxTh{position:absolute;top:-4px;width:3px;height:20px;background:#fff;border-radius:2px}
 .ptt.listen{background:radial-gradient(circle at 35% 30%,#3a3e42,#25282b 70%);color:var(--mute)}
 .ptt:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .led{display:inline-block;width:10px;height:10px;border-radius:50%;background:#555;margin-right:6px;vertical-align:middle}
@@ -147,6 +153,15 @@ li .you{color:var(--mute);margin-left:6px;font-size:14px}
  <section class="card" id="onCard" hidden>
   <h2>On the channel</h2>
   <button class="btn go" id="soundBtn" hidden>Tap to turn on sound</button>
+  <div class="sw-row ol">
+   <div><div class="sw-label">Open line (hands-free)</div><div class="note tight">No need to hold the button: it sends whenever you speak, and goes quiet when you stop or someone else is talking.</div></div>
+   <button class="sw" id="olSw" role="switch" aria-checked="false" aria-label="Open line"><span></span></button>
+  </div>
+  <div id="olMore" hidden>
+   <label for="sens">Pick-up sensitivity: turn it down if background noise keeps you live</label>
+   <input type="range" id="sens" min="1" max="10" value="5">
+   <div class="meter"><div id="voxMeter"></div><b id="voxTh"></b></div>
+  </div>
   <ul id="roster"></ul>
   <p class="note" id="netSt" hidden></p>
   <p class="note">You can leave this screen and keep listening. Your mic switches off while you're away and back on when you return. On iPhone, keep the radio open on screen.</p>
@@ -2507,7 +2522,7 @@ function render(){
  const now=Date.now();
  const rx=[...peers.values()].filter(p=>p.talk||now-(p.lastAudio||0)<500).map(p=>p.name||'Someone');
  const links=clients.filter(c=>c.connected).length;
- $('lcdSt').textContent=talking?'TX  You are live':rx.length?'RX  '+rx.join(', '):!peer?'Standby':links?'Channel clear':'Connecting…';
+ $('lcdSt').textContent=talking?'TX  You are live':voxOn?'TX  Open line':rx.length?'RX  '+rx.join(', '):!peer?'Standby':links?'Channel clear':'Connecting…';
  $('lcdN').textContent=peer?(peers.size+1)+' on':'';
  const ns=$('netSt');
  if(ns){ns.hidden=!peer;ns.className='note '+(links?'okc':'err');
@@ -2518,12 +2533,14 @@ function render(){
   if(p){const v=document.createElement('span');const ok=now-p.last<10000;v.className='vlink '+(ok?'good':'bad');v.textContent=ok?'connected':'signal lost';li.append(v);
    const m=document.createElement('span');m.className='lvl';const f=document.createElement('i');m.append(f);p.lvlEl=f;li.append(m)}
   ul.append(li)};
- add((myName||'You')+(stream?'':' · listening'),talking?'tx':'ok',true);
+ add((myName||'You')+(!stream?' · listening':openLine?' · open line':''),(talking||voxOn)?'tx':'ok',true);
  for(const p of peers.values())add(p.name||'Someone',(p.talk||now-(p.lastAudio||0)<500)?'rx':'ok',false,p);
  if(peer&&!peers.size){const li=document.createElement('li');li.className='note';li.textContent='Waiting for others to join this channel…';ul.append(li)}
  const b=$('ptt');b.classList.toggle('on',talking);
  $('pttHint').textContent=!peer?'Join a channel first':!stream?'Listening only. Tap to turn on your mic':talking?'Release to stop':rx.length?'Channel busy – wait':'Hold to talk';
- b.classList.toggle('listen',!!peer&&!stream);
+ b.classList.toggle('listen',!!peer&&!stream);b.classList.toggle('vox',!!peer&&openLine&&!talking);b.classList.toggle('voxtx',voxOn&&!talking);
+ if(peer&&stream&&openLine&&!talking)$('pttHint').textContent=voxOn?'Open line: you\'re live':'Open line on. Just talk';
+ $('olSw').setAttribute('aria-checked',openLine?'true':'false');
 }
 
 async function sha(s){return new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)))}
@@ -2576,22 +2593,37 @@ function playFrame(p,u8){
  if(!p.next||p.next<now+0.04||p.next>now+1.5)p.next=now+0.25; // small jitter buffer
  const src=actx.createBufferSource();src.buffer=buf;src.connect(actx.destination);src.start(p.next);p.next+=buf.duration;
  if(p.lvlEl)p.lvlEl.style.width=Math.min(100,peak*160)+'%';
- clearTimeout(p.lvlOff);p.lvlOff=setTimeout(()=>{if(p.lvlEl)p.lvlEl.style.width='0%';render()},400);
+ clearTimeout(p.lvlOff);p.lvlOff=setTimeout(()=>{if(p.lvlEl)p.lvlEl.style.width='0%';render()},650);
  if(actx.state!=='running')soundBtn();
 }
 
-function stopCapture(){try{proc&&proc.disconnect();micSrc&&micSrc.disconnect()}catch(e){}proc=micSrc=null}
+function stopCapture(){if(voxOn)setVox(false);try{proc&&proc.disconnect();micSrc&&micSrc.disconnect()}catch(e){}proc=micSrc=null}
+/* open line = hands-free, voice-activated (like VOX on a real radio): it sends only while you're speaking,
+   and won't start while someone else is coming through, so the speaker can't echo back into your mic */
+let openLine=false,voxOn=false,voxUntil=0,voxLevel=0;
+function sens(){const v=+($('sens')&&$('sens').value||5);return 0.045*Math.pow(0.72,v)} // higher = picks up quieter speech
+function hearingOthers(){const t=Date.now();for(const p of peers.values())if(t-(p.lastAudio||0)<350)return true;return false}
+function setVox(on){if(on===voxOn)return;voxOn=on;sendJSON({t:'talk',on,name:myName});render()}
 function startCapture(){
  if(!stream||!actx||proc)return;
  micSrc=actx.createMediaStreamSource(stream);
  proc=actx.createScriptProcessor(2048,1,1);
- const ratio=actx.sampleRate/RATE;let acc=0,cnt=0,ph=0,fr=new Uint8Array(FRAME),fi=0;
+ const ratio=actx.sampleRate/RATE;let acc=0,cnt=0,ph=0,fr=new Uint8Array(FRAME),fi=0,pre=null;
  proc.onaudioprocess=e=>{
-  if(!talking){acc=cnt=ph=fi=0;return}
   const x=e.inputBuffer.getChannelData(0);
+  if(!talking&&!openLine){acc=cnt=ph=fi=0;pre=null;if(voxOn)setVox(false);return}
+  if(openLine&&!talking){
+   let sq=0;for(let i=0;i<x.length;i++)sq+=x[i]*x[i];const rms=Math.sqrt(sq/x.length);voxLevel=rms;
+   const now=Date.now();
+   if(rms>sens()&&(voxOn||!hearingOthers()))voxUntil=now+900;
+   const want=now<voxUntil;
+   if(want&&!voxOn){setVox(true);if(pre)sendAudio(pre)} // include the 100 ms just before you started, so first words aren't clipped
+   else if(!want&&voxOn)setVox(false);
+  }
+  const sending=talking||voxOn;
   for(let i=0;i<x.length;i++){acc+=x[i];cnt++;ph++;
    if(ph>=ratio){fr[fi++]=mulawEnc(acc/cnt);acc=0;cnt=0;ph-=ratio;
-    if(fi===FRAME){sendAudio(fr);fr=new Uint8Array(FRAME);fi=0}}}
+    if(fi===FRAME){if(sending)sendAudio(fr);else pre=fr;fr=new Uint8Array(FRAME);fi=0}}}
  };
  const z=actx.createGain();z.gain.value=0;micSrc.connect(proc);proc.connect(z);z.connect(actx.destination);
 }
@@ -2733,7 +2765,7 @@ function micOff(){
  stopMeter();if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;
  setSw('off','Off: flip the switch, then tap <b>Allow</b> on the popup. You can still join and listen with it off.');render();
 }
-$('micSw').addEventListener('click',()=>{autoMic=false;beep(1,1);if(stream)micOff();else micOn()});
+$('micSw').addEventListener('click',()=>{autoMic=false;beep(1,1);if(stream){openLine=false;$('olMore').hidden=true;micOff()}else micOn()});
 $('retryBtn').addEventListener('click',()=>{beep(1,1);micOn().then(ok=>{if(!ok&&!$('blocked').hidden)location.reload()})});
 // if permission was already granted earlier, switch on by itself
 try{navigator.permissions&&navigator.permissions.query({name:'microphone'}).then(p=>{
@@ -2754,10 +2786,22 @@ $('joinBtn').addEventListener('click',async()=>{
  showQR();start().catch(()=>{err.textContent='Couldn\'t start the radio. Refresh and try again.';err.hidden=false});render();window.scrollTo({top:0,behavior:'smooth'});
 });
 function leave(){
- setTalk(false);leaving=true;netStop();
+ setTalk(false);openLine=false;$('olMore').hidden=true;voxUntil=0;leaving=true;netStop();
  $('joinCard').hidden=false;$('onCard').hidden=true;$('ptt').disabled=true;render();
 }
 $('leaveBtn').addEventListener('click',leave);
+$('olSw').addEventListener('click',async()=>{
+ beep(1,1);
+ if(!openLine&&!stream){if(!(await micOn()))return}
+ openLine=!openLine;$('olMore').hidden=!openLine;
+ if(!openLine){voxUntil=0;if(voxOn)setVox(false)}
+ try{localStorage.setItem('wt-ol',openLine?'1':'')}catch(e){}
+ render();
+});
+try{$('sens').value=localStorage.getItem('wt-sens')||5}catch(e){}
+$('sens').addEventListener('input',()=>{try{localStorage.setItem('wt-sens',$('sens').value)}catch(e){}});
+setInterval(()=>{if(!openLine||$('olMore').hidden)return; // live pick-up meter with the threshold marked
+ $('voxMeter').style.width=Math.min(100,voxLevel/0.06*100)+'%';$('voxTh').style.left=Math.min(100,sens()/0.06*100)+'%'},100);
 $('soundBtn').addEventListener('click',()=>{beep(1,1);playAll()});
 
 async function copyLink(){
