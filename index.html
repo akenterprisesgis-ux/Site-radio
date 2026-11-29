@@ -71,6 +71,33 @@ li .you{color:var(--mute);margin-left:6px;font-size:14px}
 .note{font-size:14px;color:var(--mute);margin:10px 0 0}
 .err{color:#ff8a80}
 [hidden]{display:none!important}
+.lcd{display:flex;align-items:center;gap:10px}.lcdt{flex:1;min-width:0}
+.stage{flex:none;width:68px;height:68px}.stage svg{width:100%;height:100%;display:block}
+.av{overflow:visible}
+.av .e{transform-box:fill-box;transform-origin:center;animation:blink 4.6s infinite;animation-delay:var(--bd,0s)}
+.av .bod{transform-box:view-box;transform-origin:50% 88%}
+.av.talk .bod{animation:wob .32s ease-in-out infinite alternate}
+.av.talk .m{transform-box:fill-box;transform-origin:center;animation:flap .14s ease-in-out infinite alternate}
+.av.talk .wl{transform-box:fill-box;transform-origin:100% 50%;animation:flapw .16s infinite alternate}
+.av.talk .wr{transform-box:fill-box;transform-origin:0 50%;animation:flapw .16s infinite alternate}
+.av.talk .fl{transform-box:fill-box;transform-origin:50% 0;animation:flame .1s infinite alternate}
+.av.idle .bod{animation:bob 2.8s ease-in-out infinite}
+.av.pop{animation:pop .35s ease-out}
+@keyframes blink{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.08)}}
+@keyframes wob{from{transform:rotate(-5deg) translateY(0)}to{transform:rotate(5deg) translateY(-3px)}}
+@keyframes flap{from{transform:scaleY(.6)}to{transform:scaleY(2.1)}}
+@keyframes flapw{from{transform:scaleY(1)}to{transform:scaleY(.35)}}
+@keyframes flame{from{transform:scaleY(.7)}to{transform:scaleY(1.4)}}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
+@keyframes pop{0%{transform:scale(.8)}60%{transform:scale(1.12)}100%{transform:scale(1)}}
+.avgrid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-top:12px}
+.avb{border:0;background:#1b1d1f;border-radius:14px;padding:5px;cursor:pointer;aspect-ratio:1;min-height:44px}
+.avb svg{width:100%;height:100%;display:block}
+.avb[aria-checked=true]{background:var(--body);box-shadow:0 0 0 3px var(--body)}
+.avb:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.ra{flex:none;width:30px;height:30px;margin-right:8px}.ra svg{width:100%;height:100%;display:block}
+#roster li .led{margin-right:6px}
+@media(prefers-reduced-motion:reduce){.av .e,.av.talk .bod,.av.talk .m,.av.idle .bod,.av.talk .wl,.av.talk .wr,.av.talk .fl,.av.pop{animation:none}}
 .top{display:flex;align-items:center;justify-content:space-between;gap:12px}
 #andInstall .btn,#iosInstall .btn{margin-top:12px}
 .btn.inst{min-height:40px;padding:0 14px;font-size:15px;background:var(--body);color:var(--char)}
@@ -117,8 +144,9 @@ li .you{color:var(--mute);margin-left:6px;font-size:14px}
 
  <div class="radio">
   <div class="lcd" aria-live="polite">
-   <div class="ch" id="lcdCh">CH --</div>
-   <div class="st"><span id="lcdSt">Standby</span><span id="lcdN"></span></div>
+   <div class="lcdt"><div class="ch" id="lcdCh">CH --</div>
+   <div class="st"><span id="lcdSt">Standby</span><span id="lcdN"></span></div></div>
+   <div class="stage" id="stage"></div>
   </div>
   <div class="grille" aria-hidden="true"></div>
   <button class="ptt" id="ptt" disabled>PUSH TO TALK<small id="pttHint">Join a channel first</small></button>
@@ -160,6 +188,12 @@ li .you{color:var(--mute);margin-left:6px;font-size:14px}
    <ol class="steps" id="fixSteps"></ol>
    <button class="btn go" id="retryBtn">I've allowed it, try again</button>
   </div>
+ </section>
+
+ <section class="card" id="avCard">
+  <h2>Your character</h2>
+  <p class="note tight" id="avName"></p>
+  <div class="avgrid" id="avGrid" role="radiogroup" aria-label="Pick your character"></div>
  </section>
 
  <section class="card" id="joinCard">
@@ -2511,6 +2545,35 @@ var qrcode = function() {
 <script>
 {
 const $=id=>document.getElementById(id);
+/* ---------- characters: 18 original designs; .e = eyes (blink), .m = mouth (flaps while talking) ---------- */
+const AVATARS=[
+{id:'cone',n:'Cone',bg:'#2B7BFF',s:`<circle cx="-18" cy="-24" r="5" fill="#7FB0FF" stroke="none"/><path d="M-4 -34 Q0 -37 4 -34 L22 26 L-22 26 Z" fill="#FF6A00"/><path d="M-12 -6 L12 -6 L15 4 L-15 4 Z" fill="#FFFFFF" stroke-width="1.5"/><rect x="-30" y="25" width="60" height="9" rx="2" fill="#FF6A00"/><path d="M-1 -28 L-3 -20" fill="none" stroke="#FFC08A" stroke-width="2"/><g class="e"><circle cx="-6" cy="-16" r="6" fill="#FFFFFF"/><circle cx="-4" cy="-15" r="2.4" fill="#120F1A" stroke="none"/></g><g class="e"><circle cx="7" cy="-15" r="4" fill="#FFFFFF"/><circle cx="8" cy="-14" r="1.7" fill="#120F1A" stroke="none"/></g><path class="m" d="M-8 14 Q-2 10 2 15 Q6 19 10 13" fill="none"/>`},
+{id:'toast',n:'Toast',bg:'#FF2E93',s:`<circle cx="22" cy="-26" r="5" fill="#FF8CC4" stroke="none"/><path d="M-26 -12 Q-30 -32 -12 -30 Q0 -40 12 -30 Q30 -32 26 -12 L24 28 L-24 28 Z" fill="#D9771F"/><path d="M-19 -10 Q-22 -24 -9 -22 Q0 -30 9 -22 Q22 -24 19 -10 L18 21 L-18 21 Z" fill="#FFD23F" stroke-width="1.5"/><g class="e"><circle cx="-8" cy="-4" r="4.5" fill="#FFFFFF"/><circle cx="-7" cy="-3" r="2.1" fill="#120F1A" stroke="none"/></g><g class="e"><circle cx="8" cy="-5" r="6.5" fill="#FFFFFF"/><circle cx="10" cy="-4" r="2.9" fill="#120F1A" stroke="none"/></g><path d="M-14 -13 L-3 -10 M3 -12 L14 -14" fill="none"/><path class="m" d="M-7 12 Q0 7 7 12" fill="none"/><circle cx="-12" cy="6" r="2.5" fill="#FF6B6B" stroke="none"/><circle cx="13" cy="6" r="2.5" fill="#FF6B6B" stroke="none"/>`},
+{id:'threeeye',n:'Three-eye',bg:'#8A2BE2',s:`<circle cx="-24" cy="20" r="4" fill="#C08CFF" stroke="none"/><path d="M-22 4 Q-26 -26 0 -26 Q26 -26 22 4 Q20 30 0 30 Q-20 30 -22 4 Z" fill="#7CFF4F"/><path d="M-22 -14 Q0 -40 22 -14 Z" fill="#FFE600"/><path d="M-28 -13 L28 -13" fill="none"/><path d="M-10 -24 Q-4 -28 2 -27" fill="none" stroke="#FFF7A8" stroke-width="2"/><g class="e"><circle cx="-11" cy="-1" r="5.5" fill="#FFFFFF"/><circle cx="-10" cy="0" r="2.1" fill="#120F1A" stroke="none"/></g><g class="e"><circle cx="0" cy="-4" r="4" fill="#FFFFFF"/><circle cx="0" cy="-3" r="1.7" fill="#120F1A" stroke="none"/></g><g class="e"><circle cx="11" cy="-1" r="6" fill="#FFFFFF"/><circle cx="12" cy="0" r="2.5" fill="#120F1A" stroke="none"/></g><path class="m" d="M-9 15 Q0 22 9 15" fill="#FFFFFF"/>`},
+{id:'cactus',n:'Cool cactus',bg:'#FFE600',s:`<circle cx="24" cy="-24" r="5" fill="#FFF7A8" stroke="none"/><path d="M-12 32 L-14 -16 Q-14 -32 0 -32 Q14 -32 14 -16 L12 32 Z" fill="#00C853"/><path d="M-14 4 L-24 4 Q-28 4 -28 -2 L-28 -14" fill="none" stroke-width="7"/><path d="M-14 4 L-24 4 Q-28 4 -28 -2 L-28 -14" fill="none" stroke-width="3.5" stroke="#00C853"/><path d="M14 10 L22 10 Q26 10 26 4 L26 -4" fill="none" stroke-width="7"/><path d="M14 10 L22 10 Q26 10 26 4 L26 -4" fill="none" stroke-width="3.5" stroke="#00C853"/><rect x="-14" y="-20" width="12" height="8" rx="3" fill="#FF2E93"/><rect x="2" y="-20" width="12" height="8" rx="3" fill="#FF2E93"/><path d="M-11 -18 L-8 -18 M5 -18 L8 -18" fill="none" stroke="#FFFFFF" stroke-width="1.5"/><path d="M-2 -17 L2 -17" fill="none"/><path class="m" d="M-6 -2 Q2 4 7 -3" fill="none"/><path d="M-6 14 L-4 16 M4 20 L6 22 M-4 26 L-2 28" fill="none" stroke-width="1.5"/>`},
+{id:'blob',n:'Blob',bg:'#00E5D4',s:`<circle cx="-26" cy="-22" r="4" fill="#9FFFF6" stroke="none"/><path d="M-30 26 Q-34 -6 -18 -20 Q-4 -34 12 -24 Q30 -14 30 6 Q34 26 20 28 Q0 32 -30 26 Z" fill="#FF3DBB"/><path d="M-20 -10 Q-14 -20 -4 -22" fill="none" stroke="#FF9BE0" stroke-width="3"/><g class="e"><circle cx="-8" cy="-8" r="8" fill="#FFFFFF"/><circle cx="-5" cy="-6" r="3.3" fill="#120F1A" stroke="none"/></g><g class="e"><circle cx="11" cy="-4" r="5" fill="#FFFFFF"/><circle cx="12" cy="-3" r="2.1" fill="#120F1A" stroke="none"/></g><path class="m" d="M-10 10 Q2 20 14 8" fill="#6A0040"/><path d="M6 16 Q7 24 5 28" fill="none" stroke="#3DE0FF" stroke-width="3"/>`},
+{id:'rock',n:'Rock',bg:'#FF6A00',s:`<circle cx="24" cy="24" r="4" fill="#FFB27A" stroke="none"/><path d="M-30 22 L-26 -6 L-12 -24 L10 -26 L26 -10 L30 16 L20 28 L-18 30 Z" fill="#8FA3B8"/><path d="M-20 -6 L-12 -18 L4 -20" fill="none" stroke="#D3E0EC" stroke-width="2.5"/><path d="M-12 -14 L-4 -8 M14 8 L20 14 M-20 14 L-14 18" fill="none" stroke-width="1.5"/><g class="e"><circle cx="-9" cy="2" r="7" fill="#FFFFFF"/><circle cx="-11" cy="4" r="2.7" fill="#120F1A" stroke="none"/></g><g class="e"><circle cx="10" cy="0" r="7" fill="#FFFFFF"/><circle cx="13" cy="-2" r="2.7" fill="#120F1A" stroke="none"/></g><path class="m" d="M-6 18 L6 18" fill="none"/>`},
+{id:'shroom',n:'Shroom',bg:'#7CFF4F',s:`<circle cx="-26" cy="22" r="4" fill="#CBFFB5" stroke="none"/><path d="M-12 2 L-14 30 L14 30 L12 2 Z" fill="#FFF3D6"/><path d="M-32 4 Q-34 -32 0 -32 Q34 -32 32 4 Q0 10 -32 4 Z" fill="#FF1744"/><path d="M-24 -12 Q-20 -24 -8 -27" fill="none" stroke="#FF8A9E" stroke-width="3"/><circle cx="-16" cy="-14" r="5" fill="#FFFFFF" stroke-width="1.5"/><circle cx="6" cy="-22" r="4" fill="#FFFFFF" stroke-width="1.5"/><circle cx="20" cy="-8" r="3.5" fill="#FFFFFF" stroke-width="1.5"/><g class="e"><circle cx="-5" cy="14" r="3.5" fill="#FFFFFF"/><circle cx="-5" cy="15" r="1.6" fill="#120F1A" stroke="none"/></g><g class="e"><circle cx="6" cy="13" r="5" fill="#FFFFFF"/><circle cx="7" cy="14" r="2.3" fill="#120F1A" stroke="none"/></g><path class="m" d="M-4 24 Q0 21 4 24" fill="none"/>`},
+{id:'storm',n:'Storm',bg:'#3A1C8C',s:`<circle cx="-26" cy="24" r="1.8" fill="#FFE600" stroke="none"/><circle cx="28" cy="20" r="1.5" fill="#FFE600" stroke="none"/><path d="M-30 10 Q-38 -6 -22 -12 Q-20 -30 0 -26 Q16 -36 26 -18 Q40 -12 32 6 Q30 16 18 14 L-20 14 Q-30 16 -30 10 Z" fill="#E3E8FF"/><path d="M-26 -2 Q-24 -10 -16 -12" fill="none" stroke="#FFFFFF" stroke-width="3"/><path d="M-2 16 L-8 28 L0 28 L-6 40" fill="none" stroke="#FFE600" stroke-width="4"/><path d="M-14 -10 L-4 -6 M4 -6 L14 -10" fill="none"/><circle class="e" cx="-8" cy="-1" r="3.2" fill="#120F1A" stroke="none"/><circle class="e" cx="8" cy="-1" r="3.2" fill="#120F1A" stroke="none"/><path class="m" d="M-6 8 Q0 4 6 8" fill="none"/><path d="M14 20 L12 26 M22 18 L20 24" fill="none" stroke="#3DE0FF" stroke-width="2.5"/>`},
+{id:'wingeye',n:'Wing-eye',bg:'#FFB300',s:`<path class="wl" d="M-16 -4 Q-34 -22 -40 -6 Q-30 -2 -18 4 Z" fill="#B026FF"/><path class="wr" d="M16 -4 Q34 -22 40 -6 Q30 -2 18 4 Z" fill="#B026FF"/><g class="e"><circle cx="0" cy="0" r="20" fill="#FFFFFF"/><circle cx="3" cy="2" r="10" fill="#00B0FF"/><circle cx="4" cy="3" r="5" fill="#120F1A" stroke="none"/><circle cx="1" cy="0" r="2" fill="#FFFFFF" stroke="none"/></g><path d="M-14 -8 L-18 -10 M-16 6 L-20 8 M10 -15 L12 -19" fill="none" stroke="#FF1744" stroke-width="1.8"/><path class="m" d="M-6 20 L-6 30 M6 20 L6 30" fill="none"/>`},
+{id:'snail',n:'Jet snail',bg:'#FF3D71',s:`<circle cx="22" cy="26" r="4" fill="#FF9DB6" stroke="none"/><rect x="-36" y="-6" width="10" height="20" rx="3" fill="#5C6BC0"/><path class="fl" d="M-36 14 L-32 26 L-28 14 Z" fill="#FFE600"/><path d="M-35 14 L-32 20 L-29 14 Z" fill="#FF6A00" stroke="none"/><path d="M-26 22 Q-30 22 -30 16 L-30 10 Q-30 4 -24 4 L18 4 Q22 4 22 10 L22 22 Z" fill="#B9F6CA"/><circle cx="0" cy="-4" r="16" fill="#FF9100"/><path d="M0 -4 m-9 0 a9 9 0 1 1 9 9 a5 5 0 1 1 -5 -5" fill="none" stroke-width="2"/><path d="M22 6 L28 -14 M18 6 L20 -16" fill="none"/><g class="e"><circle cx="28" cy="-16" r="4.5" fill="#FFFFFF"/><circle cx="29" cy="-15" r="2.1" fill="#120F1A" stroke="none"/></g><g class="e"><circle cx="20" cy="-18" r="3" fill="#FFFFFF"/><circle cx="20" cy="-17" r="1.4" fill="#120F1A" stroke="none"/></g><path class="m" d="M14 14 Q18 17 21 14" fill="none" stroke-width="2"/>`},
+{id:'sock',n:'Sock monster',bg:'#00B0FF',s:`<circle cx="-26" cy="20" r="4" fill="#8CDCFF" stroke="none"/><path d="M-14 -32 L14 -32 L14 8 Q14 14 22 16 Q34 20 30 30 L-6 30 Q-14 30 -14 22 Z" fill="#76FF03"/><path d="M-14 -24 L14 -24 M-14 -16 L14 -16" fill="none" stroke="#FF2E93" stroke-width="3.5"/><g class="e"><circle cx="-4" cy="-2" r="5.5" fill="#FFFFFF"/><circle cx="-3" cy="-1" r="2.3" fill="#120F1A" stroke="none"/></g><g class="e"><circle cx="7" cy="0" r="3.5" fill="#FFFFFF"/><circle cx="7" cy="1" r="1.6" fill="#120F1A" stroke="none"/></g><path class="m" d="M-6 12 L-2 18 L2 12 L6 18 L10 12" fill="none"/>`},
+{id:'melty',n:'Melty',bg:'#FFEA00',s:`<path d="M-6 26 L-6 38 M6 26 L6 38" fill="none" stroke="#A0522D" stroke-width="5"/><path d="M-22 26 Q-24 0 -22 -14 Q-20 -32 0 -32 Q20 -32 22 -14 Q24 0 22 26 Q14 22 10 28 Q4 22 -2 28 Q-8 22 -14 28 Q-18 22 -22 26 Z" fill="#00E5FF"/><path d="M-18 -18 Q-14 -26 -6 -26" fill="none" stroke="#FFFFFF" stroke-width="3.5"/><g class="e"><circle cx="-8" cy="-4" r="6" fill="#FFFFFF"/><circle cx="-8" cy="-2" r="2.7" fill="#120F1A" stroke="none"/></g><g class="e"><circle cx="9" cy="-6" r="4.5" fill="#FFFFFF"/><circle cx="9" cy="-4" r="1.9" fill="#120F1A" stroke="none"/></g><path class="m" d="M-8 10 Q0 16 8 10 Q0 8 -8 10 Z" fill="#B0003A"/><path d="M14 30 Q15 36 13 40" fill="none" stroke="#00E5FF" stroke-width="3.5"/>`},
+{id:'hivis',n:'Hi-vis',bg:'#651FFF',s:`<circle cx="-26" cy="-20" r="4" fill="#B39DFF" stroke="none"/><path d="M-24 -28 L-10 -28 L0 -14 L10 -28 L24 -28 L28 30 L-28 30 Z" fill="#FF6A00"/><path d="M-16 -28 L-16 30 M16 -28 L16 30 M-26 14 L26 14" fill="none" stroke="#E6EDF5" stroke-width="5"/><path d="M-16 -28 L-16 30 M16 -28 L16 30 M-26 14 L26 14" fill="none" stroke-width="0.8"/><g class="e"><circle cx="-7" cy="-4" r="6" fill="#FFFFFF"/><circle cx="-6" cy="-3" r="2.5" fill="#120F1A" stroke="none"/></g><g class="e"><circle cx="7" cy="-3" r="4.5" fill="#FFFFFF"/><circle cx="8" cy="-2" r="1.9" fill="#120F1A" stroke="none"/></g><path class="m" d="M-6 6 Q0 10 6 6" fill="none"/>`},
+{id:'loo',n:'Porta-loo',bg:'#FFC400',s:`<circle cx="26" cy="22" r="4" fill="#FFE082" stroke="none"/><rect x="-20" y="-24" width="40" height="56" rx="3" fill="#1FBF4A"/><path d="M-25 -23 Q0 -40 25 -23 Z" fill="#0E8A30"/><rect x="-13" y="-15" width="26" height="45" rx="2" fill="#5CF07F"/><path d="M-8 -21 L8 -21" fill="none" stroke-width="1.5"/><rect x="5" y="4" width="6" height="4" rx="1" fill="#FF1744" stroke-width="1.5"/><path d="M-11 -10 L-2 -6 M2 -6 L11 -10" fill="none"/><circle class="e" cx="-6" cy="-2" r="2.8" fill="#120F1A" stroke="none"/><circle class="e" cx="6" cy="-2" r="2.8" fill="#120F1A" stroke="none"/><path class="m" d="M-6 16 Q0 11 6 16" fill="none"/><path d="M24 -14 Q28 -20 26 -26 M30 -10 Q34 -16 32 -22" fill="none" stroke="#7CFF4F" stroke-width="2"/>`},
+{id:'pipe',n:'Pipe',bg:'#FF4081',s:`<circle cx="-24" cy="-24" r="4" fill="#FF9EBB" stroke="none"/><rect x="-26" y="-14" width="52" height="28" fill="#2B7BFF"/><path d="M-22 -9 L18 -9" fill="none" stroke="#8FBAFF" stroke-width="2.5"/><rect x="-34" y="-21" width="9" height="42" rx="2" fill="#1A4FCC"/><rect x="25" y="-21" width="9" height="42" rx="2" fill="#1A4FCC"/><circle cx="-29.5" cy="-14" r="1.8" fill="#E6EDF5" stroke="none"/><circle cx="-29.5" cy="14" r="1.8" fill="#E6EDF5" stroke="none"/><circle cx="29.5" cy="-14" r="1.8" fill="#E6EDF5" stroke="none"/><circle cx="29.5" cy="14" r="1.8" fill="#E6EDF5" stroke="none"/><g class="e"><circle cx="-8" cy="-1" r="5.5" fill="#FFFFFF"/><circle cx="-7" cy="0" r="2.4" fill="#120F1A" stroke="none"/></g><g class="e"><circle cx="8" cy="0" r="4" fill="#FFFFFF"/><circle cx="9" cy="1" r="1.8" fill="#120F1A" stroke="none"/></g><path class="m" d="M-5 9 Q0 12 5 9" fill="none"/><path class="dr" d="M-30 22 Q-32 28 -30 31 Q-27 33 -26 30 Q-26 26 -30 22 Z" fill="#00E5FF" stroke-width="1.8"/>`},
+{id:'coffee',n:'Smoko coffee',bg:'#00BFA5',s:`<circle cx="26" cy="22" r="4" fill="#7FFFE6" stroke="none"/><path class="st" d="M-6 -30 Q-10 -36 -6 -40 M4 -30 Q0 -36 4 -42" fill="none" stroke="#FFFFFF" stroke-width="2.5"/><path d="M-20 -14 L20 -14 L16 30 L-16 30 Z" fill="#FFF3D6"/><path d="M-19 -2 L19 -2 L18 10 L-18 10 Z" fill="#FF6A00"/><rect x="-24" y="-23" width="48" height="10" rx="3" fill="#FF2E93"/><path d="M-14 -20 L4 -20" fill="none" stroke="#FF9BD0" stroke-width="2"/><g class="e"><circle cx="-7" cy="16" r="4.5" fill="#FFFFFF"/><circle cx="-7" cy="18" r="1.8" fill="#120F1A" stroke="none"/></g><g class="e"><circle cx="7" cy="16" r="4.5" fill="#FFFFFF"/><circle cx="7" cy="18" r="1.8" fill="#120F1A" stroke="none"/></g><path d="M-11.5 16 L-2.5 16 M2.5 16 L11.5 16" fill="none" stroke-width="2"/><path class="m" d="M-4 25 L4 25" fill="none" stroke-width="2"/>`},
+{id:'stopgo',n:'Stop-go',bg:'#D500F9',s:`<circle cx="-26" cy="22" r="4" fill="#F08CFF" stroke="none"/><rect x="-4" y="26" width="8" height="14" fill="#5C6B7A"/><rect x="-15" y="-36" width="30" height="64" rx="7" fill="#2A2D30"/><circle cx="0" cy="-22" r="8" fill="#FF1744"/><circle cx="0" cy="-3" r="8" fill="#FFB300"/><circle cx="0" cy="16" r="8" fill="#00E676"/><g class="e"><circle cx="1" cy="-21" r="4.5" fill="#FFFFFF" stroke-width="1.5"/><circle cx="2" cy="-20" r="2" fill="#120F1A" stroke="none"/></g><g class="e"><circle cx="-1" cy="-3" r="3" fill="#FFFFFF" stroke-width="1.5"/><circle cx="-1" cy="-2" r="1.4" fill="#120F1A" stroke="none"/></g><path class="m" d="M-5 15 Q0 21 5 15" fill="none" stroke-width="2"/><path d="M-12 -32 L-6 -32" fill="none" stroke="#6B7177" stroke-width="2"/>`},
+{id:'spud',n:'Spud',bg:'#FF3D00',s:`<circle cx="24" cy="-26" r="4" fill="#FF9E80" stroke="none"/><path d="M2 -26 Q4 -36 12 -38 M2 -26 Q-2 -34 -8 -34" fill="none" stroke="#00C853" stroke-width="3"/><path d="M-26 4 Q-30 -20 -10 -26 Q12 -32 24 -16 Q34 0 26 18 Q16 32 -6 30 Q-24 28 -26 4 Z" fill="#E0A458"/><path d="M-20 -8 Q-16 -18 -6 -20" fill="none" stroke="#F5CB8F" stroke-width="3"/><circle cx="14" cy="16" r="2.2" fill="#A86E2E" stroke="none"/><circle cx="-16" cy="16" r="1.8" fill="#A86E2E" stroke="none"/><circle cx="18" cy="-8" r="1.6" fill="#A86E2E" stroke="none"/><g class="e"><circle cx="-8" cy="-4" r="6.5" fill="#FFFFFF"/><circle cx="-9" cy="-3" r="2.7" fill="#120F1A" stroke="none"/></g><g class="e"><circle cx="8" cy="-2" r="4.5" fill="#FFFFFF"/><circle cx="9" cy="-1" r="1.9" fill="#120F1A" stroke="none"/></g><path class="m" d="M-8 10 Q0 18 8 10" fill="#7A1F4A"/>`}
+];
+const AVMAP=Object.fromEntries(AVATARS.map(a=>[a.id,a]));
+function avSVG(id,cls){
+ const a=AVMAP[id]||AVATARS[0];
+ return '<svg class="av '+(cls||'')+'" viewBox="-50 -50 100 100" aria-hidden="true" style="--bd:'+(Math.random()*4).toFixed(2)+'s"><circle r="47" fill="'+a.bg+'" stroke="#120F1A" stroke-width="3"/><g class="bod" stroke="#120F1A" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">'+a.s+'</g></svg>';
+}
+let myAv='';try{myAv=localStorage.getItem('wt-av')||''}catch(e){}
+if(!AVMAP[myAv])myAv=AVATARS[Math.floor(Math.random()*AVATARS.length)].id;
+
 const words=['kahu','tui','ruru','kea','weka','pipi','toroa','kiwi','moa','huia'];
 const clean=s=>String(s||'').toLowerCase().replace(/[^a-z0-9-]/g,'-').replace(/-+/g,'-').replace(/^-|-$/g,'').slice(0,32);
 let qCh='';try{qCh=new URLSearchParams(location.search).get('ch')||''}catch(e){}
@@ -2539,6 +2602,24 @@ let clients=[],topic='',key=null,myId=null,seq=0,hbT=0,sweepT=0,proc=null,micSrc
 const seen=new Map();
 let openLine=false;
 
+const rows=new Map();let myLoud=0,stageKey='';
+function speaking(p,now){return p.talk||now-(p.lastLoud||0)<450}
+function animTick(){ // flips talk/idle classes only, so running animations keep going smoothly
+ const now=Date.now(),meLive=talking||(openLine&&!!stream&&!!peer),meTalk=talking||(meLive&&now-myLoud<350);
+ const r=rows.get('me');if(r&&r.ra.firstChild)r.ra.firstChild.classList.toggle('talk',meTalk);
+ let who=null;for(const [id,p] of peers){const t=speaking(p,now);const rr=rows.get(id);if(rr&&rr.ra.firstChild)rr.ra.firstChild.classList.toggle('talk',t);if(t&&!who)who=p}
+ const showMe=meTalk||!who,av=showMe?myAv:(who.av||''),key=av+(showMe?':me':':'+(who.name||''));
+ const st=$('stage');if(key!==stageKey){st.innerHTML=avSVG(av,'big');stageKey=key}
+ if(st.firstChild){st.firstChild.classList.toggle('talk',showMe?meTalk:true);st.firstChild.classList.toggle('idle',showMe&&!meTalk)}
+}
+setInterval(animTick,150);
+function buildPicker(){
+ const g=$('avGrid');g.innerHTML=AVATARS.map(a=>'<button class="avb" role="radio" data-id="'+a.id+'" aria-label="'+a.n+'" title="'+a.n+'">'+avSVG(a.id,'pick')+'</button>').join('');
+ const sync=()=>{for(const b of g.children){const on=b.dataset.id===myAv;b.setAttribute('aria-checked',on?'true':'false')}$('avName').textContent='You\'re '+(AVMAP[myAv]||AVATARS[0]).n+'. Tap another to change. Everyone sees it pop up when you talk.'};
+ g.addEventListener('click',e=>{const b=e.target.closest('.avb');if(!b)return;myAv=b.dataset.id;try{localStorage.setItem('wt-av',myAv)}catch(_){}
+  sync();if(peer)hello();stageKey='';render();const sv=b.querySelector('svg');sv.classList.remove('pop');void sv.getBoundingClientRect();sv.classList.add('pop')});
+ sync();
+}
 function rxNames(now){return [...peers.values()].filter(p=>p.talk||now-(p.lastLoud||0)<500).map(p=>p.name||'Someone')}
 function render(){
  $('lcdCh').textContent='CH '+(channel||'--').toUpperCase();
@@ -2549,15 +2630,19 @@ function render(){
  const ns=$('netSt');
  if(ns){ns.hidden=!peer;ns.className='note '+(links?'okc':'err');
   ns.textContent=links?'Connected to the relay ('+links+' of '+clients.length+' links up). Works on Wi-Fi and 4G.':'Can\'t reach the relay yet. Check this phone has internet. Retrying…'}
- const ul=$('roster');ul.textContent='';
- const add=(name,cls,you,p)=>{const li=document.createElement('li');const d=document.createElement('span');d.className='led '+cls;li.append(d,document.createTextNode(name));
-  if(you){const y=document.createElement('span');y.className='you';y.textContent='(you)';li.append(y)}
-  if(p){const v=document.createElement('span');const ok=now-p.last<10000;v.className='vlink '+(ok?'good':'bad');v.textContent=ok?(p.open?'open line':'connected'):'signal lost';li.append(v);
-   const m=document.createElement('span');m.className='lvl';const f=document.createElement('i');m.append(f);p.lvlEl=f;li.append(m)}
-  ul.append(li)};
- add((myName||'You')+(!stream?' · listening':openLine?' · open line':''),live?'tx':'ok',true);
- for(const p of peers.values())add(p.name||'Someone',(p.talk||now-(p.lastLoud||0)<500)?'rx':'ok',false,p);
- if(peer&&!peers.size){const li=document.createElement('li');li.className='note';li.textContent='Waiting for others to join this channel…';ul.append(li)}
+ const ul=$('roster'),keep=new Set();
+ const row=(key,name,cls,you,p,av)=>{keep.add(key);let r=rows.get(key);
+  if(!r){const li=document.createElement('li');li.innerHTML='<span class="ra"></span><span class="led"></span><span class="nm"></span>'+(you?'<span class="you">(you)</span>':'<span class="vlink"></span><span class="lvl"><i></i></span>');
+   r={li,ra:li.querySelector('.ra'),led:li.querySelector('.led'),nm:li.querySelector('.nm'),vl:li.querySelector('.vlink'),lv:li.querySelector('.lvl i'),av:''};rows.set(key,r)}
+  if(r.av!==av){r.ra.innerHTML=avSVG(av,'sm');r.av=av}
+  r.led.className='led '+cls;r.nm.textContent=name;
+  if(p){const ok=now-p.last<10000;r.vl.className='vlink '+(ok?'good':'bad');r.vl.textContent=ok?(p.open?'open line':'connected'):'signal lost';p.lvlEl=r.lv}
+  ul.append(r.li)};
+ row('me',(myName||'You')+(!stream?' · listening':openLine?' · open line':''),live?'tx':'ok',true,null,myAv);
+ for(const [id,p] of peers)row(id,p.name||'Someone',(p.talk||now-(p.lastLoud||0)<500)?'rx':'ok',false,p,p.av||'');
+ for(const [k,r] of rows)if(!keep.has(k)){r.li.remove();rows.delete(k)}
+ let w=$('waitLi');if(peer&&!peers.size){if(!w){w=document.createElement('li');w.id='waitLi';w.className='note';w.textContent='Waiting for others to join this channel…'}ul.append(w)}else if(w)w.remove();
+ animTick();
  const b=$('ptt');b.classList.toggle('on',talking);
  $('pttHint').textContent=!peer?'Join a channel first':!stream?'Listening only. Tap to turn on your mic':talking?'Release to stop':openLine?'Open line: you\'re live. Just talk':rx.length?'Channel busy – wait':'Hold to talk';
  b.classList.toggle('listen',!!peer&&!stream);b.classList.toggle('voxtx',live&&!talking);
@@ -2578,7 +2663,7 @@ async function pack(type,payload){
 function publish(t,bytes){for(const c of clients)if(c.connected)try{c.publish(t,bytes,{qos:0})}catch(e){}}
 async function sendJSON(o){if(!key)return;publish(topic+'/c',await pack(2,new TextEncoder().encode(JSON.stringify(o))))}
 async function sendAudio(u8){if(!key)return;publish(topic+'/a',await pack(1,u8))}
-function hello(){sendJSON({t:'hi',name:myName,talk:talking,open:openLine&&!!stream})}
+function hello(){sendJSON({t:'hi',name:myName,av:myAv,talk:talking,open:openLine&&!!stream})}
 function pickAudio(){
  if(audioSub&&audioSub.connected&&clients.includes(audioSub))return;
  const old=audioSub;audioSub=clients.find(c=>c.connected)||null;
@@ -2601,6 +2686,7 @@ async function onMsg(_t,buf){
   const m=JSON.parse(new TextDecoder().decode(plain.subarray(13)));if(!m||typeof m!=='object')return;
   if(typeof m.name==='string')p.name=m.name.slice(0,20);
   if(typeof m.open==='boolean')p.open=m.open;
+  if(typeof m.av==='string'&&AVMAP[m.av])p.av=m.av;
   if(m.t==='hi'){p.talk=!!m.talk;if(isNew)hello()}
   else if(m.t==='talk'){const was=p.talk;p.talk=!!m.on;if(was!==p.talk)beep(p.talk?700:900,p.talk?900:500)}
   else if(m.t==='bye'){peers.delete(id)}
@@ -2661,6 +2747,7 @@ function startCapture(){
  proc.onaudioprocess=e=>{
   if(!(talking||openLine)||!peer){acc=cnt=ph=fi=0;st.pred=0;st.idx=0;return}
   const x=e.inputBuffer.getChannelData(0);
+  {let pk=0;for(let i=0;i<x.length;i+=4){const v=x[i]<0?-x[i]:x[i];if(v>pk)pk=v}if(pk>0.06)myLoud=Date.now()}
   for(let i=0;i<x.length;i++){acc+=x[i];cnt++;ph++;
    if(ph>=ratio){let v=acc/cnt;v=v>1?1:v<-1?-1:v;fr[fi++]=v*32767|0;acc=0;cnt=0;ph-=ratio;
     if(fi===FRAME){sendAudio(adpcmEnc(fr,st));fi=0}}}
@@ -2670,7 +2757,7 @@ function startCapture(){
 
 function setTalk(on){
  if(!stream||!peer||on===talking)return;
- talking=on;sendJSON({t:'talk',on,name:myName});beep(on?1200:900,on?1600:600);render();
+ talking=on;sendJSON({t:'talk',on,name:myName,av:myAv});beep(on?1200:900,on?1600:600);render();
 }
 
 function playAll(){try{if(actx&&actx.state!=='running')actx.resume().then(soundBtn,()=>{})}catch(e){}}
@@ -2886,6 +2973,7 @@ $('installBtn').addEventListener('click',async()=>{
 $('iosClose').addEventListener('click',()=>$('iosInstall').hidden=true);
 $('andClose').addEventListener('click',()=>$('andInstall').hidden=true);
 
+buildPicker();
 render();
 }
 </script>
