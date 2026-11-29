@@ -149,6 +149,7 @@ li .you{color:var(--mute);margin-left:6px;font-size:14px}
   <button class="btn go" id="soundBtn" hidden>Tap to turn on sound</button>
   <ul id="roster"></ul>
   <p class="note" id="netSt" hidden></p>
+  <p class="note">You can leave this screen and keep listening. Your mic switches off while you're away and back on when you return. On iPhone, keep the radio open on screen.</p>
   <p class="note">Can't hear someone? While they hold their button, the orange bar on their line should move. If it moves, turn your volume up with the side buttons. If it doesn't, ask them to check their mic switch is green.</p>
   <div class="row"><button class="btn ghost" id="leaveBtn">Leave channel</button></div>
  </section>
@@ -2618,10 +2619,19 @@ async function start(){
   return c});
  if(stream)startCapture();
  hbT=setInterval(hello,4000);
+ startCarrier();
+ try{if('mediaSession' in navigator){navigator.mediaSession.metadata=new MediaMetadata({title:'Site Radio',artist:'Channel '+channel.toUpperCase(),album:'Listening'})}}catch(e){}
  sweepT=setInterval(()=>{const t=Date.now();let ch=false;for(const [id,p] of peers)if(t-p.last>20000){peers.delete(id);ch=true}if(ch)render();else render()},2000);
  soundBtn();render();
 }
+let carrier=null;
+function startCarrier(){ // an almost-silent hiss (about -70 dB) keeps the phone treating this tab as playing audio, so it keeps running in the background
+ try{if(carrier||!actx)return;const n=actx.sampleRate,b=actx.createBuffer(1,n,n),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*0.0003;
+  carrier=actx.createBufferSource();carrier.buffer=b;carrier.loop=true;carrier.connect(actx.destination);carrier.start()}catch(e){}
+}
+function stopCarrier(){try{carrier&&carrier.stop()}catch(e){}carrier=null}
 function netStop(){
+ stopCarrier();
  clearInterval(hbT);clearInterval(sweepT);
  const cs=clients;clients=[];
  const done=()=>setTimeout(()=>cs.forEach(c=>{try{c.end(true)}catch(e){}}),300);
@@ -2723,7 +2733,7 @@ function micOff(){
  stopMeter();if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;
  setSw('off','Off: flip the switch, then tap <b>Allow</b> on the popup. You can still join and listen with it off.');render();
 }
-$('micSw').addEventListener('click',()=>{beep(1,1);if(stream)micOff();else micOn()});
+$('micSw').addEventListener('click',()=>{autoMic=false;beep(1,1);if(stream)micOff();else micOn()});
 $('retryBtn').addEventListener('click',()=>{beep(1,1);micOn().then(ok=>{if(!ok&&!$('blocked').hidden)location.reload()})});
 // if permission was already granted earlier, switch on by itself
 try{navigator.permissions&&navigator.permissions.query({name:'microphone'}).then(p=>{
@@ -2766,7 +2776,17 @@ ptt.addEventListener('pointerdown',e=>{if(ptt.disabled)return;e.preventDefault()
 ptt.addEventListener('contextmenu',e=>e.preventDefault());
 document.addEventListener('keydown',e=>{if(e.code==='Space'&&!e.repeat&&!ptt.disabled&&document.activeElement.tagName!=='INPUT'){e.preventDefault();setTalk(true)}});
 document.addEventListener('keyup',e=>{if(e.code==='Space')setTalk(false)});
-document.addEventListener('visibilitychange',()=>{if(document.hidden)setTalk(false)});
+let autoMic=false;
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden){
+  setTalk(false);
+  if(stream){autoMic=true;micOff();setSw('off','<b>Paused</b> while the radio is in the background. It turns back on when you come back.')}
+ }else{
+  try{actx&&actx.state!=='running'&&actx.resume().then(soundBtn,soundBtn)}catch(e){}
+  if(autoMic){autoMic=false;micOn()}
+  soundBtn();render();
+ }
+});
 window.addEventListener('pagehide',()=>{try{netStop()}catch(e){}});
 
 render();
