@@ -132,6 +132,7 @@ li .you{color:var(--mute);margin-left:6px;font-size:14px}
 
  <section class="card" id="joinCard">
   <h2>Step 2 · Join a channel</h2>
+  <p class="note okc" id="fromLink" hidden>You scanned a code for channel <b></b>. Leave the name as it is so you join the same channel.</p>
   <label for="ch">Channel name</label>
   <input id="ch" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="32">
   <label for="nm">Your call sign</label>
@@ -2473,8 +2474,11 @@ var qrcode = function() {
 const $=id=>document.getElementById(id);
 const words=['kahu','tui','ruru','kea','weka','pipi','toroa','kiwi','moa','huia'];
 const clean=s=>String(s||'').toLowerCase().replace(/[^a-z0-9-]/g,'-').replace(/-+/g,'-').replace(/^-|-$/g,'').slice(0,32);
-const initialCh=clean(decodeURIComponent(location.hash.slice(1)));
-$('ch').value=initialCh||words[Math.floor(Math.random()*words.length)]+'-'+Math.floor(100+Math.random()*900);
+let qCh='';try{qCh=new URLSearchParams(location.search).get('ch')||''}catch(e){}
+let hCh='';try{hCh=decodeURIComponent(location.hash.slice(1))}catch(e){}
+const linkCh=clean(qCh||hCh);let savedCh='';try{savedCh=localStorage.getItem('wt-ch')||''}catch(e){}
+$('ch').value=linkCh||clean(savedCh)||words[Math.floor(Math.random()*words.length)]+'-'+Math.floor(100+Math.random()*900);
+if(linkCh){$('fromLink').hidden=false;$('fromLink').querySelector('b').textContent=linkCh.toUpperCase()}
 try{$('nm').value=localStorage.getItem('wt-name')||''}catch(e){}
 
 let peer=null,stream=null,channel='',myName='',talking=false,leaving=false;
@@ -2623,7 +2627,7 @@ function netStop(){
 /* ---------- online check + QR ---------- */
 const online=location.protocol==='https:'||['localhost','127.0.0.1'].includes(location.hostname);
 $('offline').hidden=online;
-function joinUrl(ch){return location.origin+location.pathname+'#'+ch}
+function joinUrl(ch){return location.origin+location.pathname+'?ch='+encodeURIComponent(ch)+'#'+ch}
 function showQR(){
  const ch=clean($('ch').value)||'channel';
  $('qrTitle').textContent='Scan to join channel '+ch.toUpperCase();
@@ -2632,7 +2636,7 @@ function showQR(){
   $('shareBtn').hidden=$('copyBtn').hidden=true;return}
  const url=joinUrl(ch);$('link').textContent=url;
  try{const q=qrcode(0,'M');q.addData(url);q.make();$('qr').innerHTML=q.createSvgTag({cellSize:6,margin:2,scalable:true})}catch(e){$('qr').textContent='QR unavailable'}
- try{history.replaceState(null,'','#'+ch)}catch(e){}
+ try{history.replaceState(null,'','?ch='+encodeURIComponent(ch)+'#'+ch)}catch(e){}
 }
 $('ch').addEventListener('input',showQR);
 $('ch').addEventListener('blur',()=>{$('ch').value=clean($('ch').value);showQR()});
@@ -2726,7 +2730,7 @@ $('joinBtn').addEventListener('click',async()=>{
  beep(1,1); // unlock audio on iOS inside the tap
  channel=clean($('ch').value);myName=$('nm').value.trim().slice(0,20)||'Unit '+Math.floor(10+Math.random()*90);
  if(!channel){err.textContent='Enter a channel name.';err.hidden=false;return}
- $('ch').value=channel;try{localStorage.setItem('wt-name',myName)}catch(e){}
+ $('ch').value=channel;$('fromLink').hidden=true;try{localStorage.setItem('wt-name',myName);localStorage.setItem('wt-ch',channel)}catch(e){}
  if(!(await micOn())){err.textContent='Turn on the microphone in Step 1 first.';err.hidden=false;$('micCard').scrollIntoView({behavior:'smooth'});return}
  stream.getAudioTracks().forEach(t=>t.enabled=true);
  if(typeof mqtt==='undefined'){err.textContent='Radio engine failed to load. Refresh the page.';err.hidden=false;return}
