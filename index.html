@@ -38,6 +38,7 @@ h1{font:700 22px/1.1 "Chakra Petch",Inter,sans-serif;margin:6px 0 0;letter-spaci
 .ptt.on{background:radial-gradient(circle at 35% 30%,#ff6a5e,var(--red) 70%);transform:translateY(8px);box-shadow:0 2px 0 #7a1510,0 8px 16px #0007,0 0 0 6px #e5352b55}
 .ptt.on small{color:#fff}
 .ptt:disabled{opacity:.5;cursor:default}
+.ptt.listen{background:radial-gradient(circle at 35% 30%,#3a3e42,#25282b 70%);color:var(--mute)}
 .ptt:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .led{display:inline-block;width:10px;height:10px;border-radius:50%;background:#555;margin-right:6px;vertical-align:middle}
 .led.ok{background:#3bd15a;box-shadow:0 0 8px #3bd15a}.led.rx{background:#ffa600;box-shadow:0 0 8px #ffa600}.led.tx{background:var(--red);box-shadow:0 0 8px var(--red)}
@@ -138,6 +139,7 @@ li .you{color:var(--mute);margin-left:6px;font-size:14px}
   <label for="nm">Your call sign</label>
   <input id="nm" autocomplete="nickname" maxlength="20" placeholder="e.g. Architect">
   <button class="btn go" id="joinBtn">Join channel</button>
+  <p class="note">Just want to listen? Leave the mic switch off and tap Join. You can turn the mic on later to talk.</p>
   <p class="note">Anyone with the same channel name joins the same line, so pick something hard to guess.</p>
   <p class="note err" id="joinErr" hidden></p>
  </section>
@@ -2515,11 +2517,12 @@ function render(){
   if(p){const v=document.createElement('span');const ok=now-p.last<10000;v.className='vlink '+(ok?'good':'bad');v.textContent=ok?'connected':'signal lost';li.append(v);
    const m=document.createElement('span');m.className='lvl';const f=document.createElement('i');m.append(f);p.lvlEl=f;li.append(m)}
   ul.append(li)};
- add(myName||'You',talking?'tx':'ok',true);
+ add((myName||'You')+(stream?'':' · listening'),talking?'tx':'ok',true);
  for(const p of peers.values())add(p.name||'Someone',(p.talk||now-(p.lastAudio||0)<500)?'rx':'ok',false,p);
  if(peer&&!peers.size){const li=document.createElement('li');li.className='note';li.textContent='Waiting for others to join this channel…';ul.append(li)}
  const b=$('ptt');b.classList.toggle('on',talking);
- $('pttHint').textContent=!peer?'Join a channel first':talking?'Release to stop':rx.length?'Channel busy – wait':'Hold to talk';
+ $('pttHint').textContent=!peer?'Join a channel first':!stream?'Listening only. Tap to turn on your mic':talking?'Release to stop':rx.length?'Channel busy – wait':'Hold to talk';
+ b.classList.toggle('listen',!!peer&&!stream);
 }
 
 async function sha(s){return new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)))}
@@ -2548,7 +2551,8 @@ async function onMsg(_t,buf){
   let p=peers.get(id);const isNew=!p;if(!p){p={name:'',talk:false,last:0};peers.set(id,p)}
   p.last=Date.now();
   if(plain[0]===1){p.lastAudio=Date.now();playFrame(p,plain.subarray(13));return}
-  const m=JSON.parse(new TextDecoder().decode(plain.subarray(13)));if(!m||typeof m!=='object')return;
+  if(p.jseq!==undefined&&s<=p.jseq)return; p.jseq=s; // ignore an older state message arriving late via another relay
+ const m=JSON.parse(new TextDecoder().decode(plain.subarray(13)));if(!m||typeof m!=='object')return;
   if(typeof m.name==='string')p.name=m.name.slice(0,20);
   if(m.t==='hi'){p.talk=!!m.talk;if(isNew)hello()}
   else if(m.t==='talk'){const was=p.talk;p.talk=!!m.on;if(was!==p.talk)beep(p.talk?700:900,p.talk?900:500)}
@@ -2575,7 +2579,9 @@ function playFrame(p,u8){
  if(actx.state!=='running')soundBtn();
 }
 
+function stopCapture(){try{proc&&proc.disconnect();micSrc&&micSrc.disconnect()}catch(e){}proc=micSrc=null}
 function startCapture(){
+ if(!stream||!actx||proc)return;
  micSrc=actx.createMediaStreamSource(stream);
  proc=actx.createScriptProcessor(2048,1,1);
  const ratio=actx.sampleRate/RATE;let acc=0,cnt=0,ph=0,fr=new Uint8Array(FRAME),fi=0;
@@ -2610,7 +2616,7 @@ async function start(){
   c.on('message',onMsg);
   c.on('close',render);c.on('offline',render);c.on('error',()=>{});
   return c});
- startCapture();
+ if(stream)startCapture();
  hbT=setInterval(hello,4000);
  sweepT=setInterval(()=>{const t=Date.now();let ch=false;for(const [id,p] of peers)if(t-p.last>20000){peers.delete(id);ch=true}if(ch)render();else render()},2000);
  soundBtn();render();
@@ -2709,20 +2715,21 @@ async function micOn(){
   return false}
  stream.getAudioTracks().forEach(t=>t.enabled=true);
  setSw('on','<b>On.</b> Your mic only goes live while you hold the talk button.');
+ if(peer)startCapture();render();
  startMeter();return true;
 }
 function micOff(){
- if(peer)leave();
+ if(peer){setTalk(false);stopCapture()}
  stopMeter();if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;
- setSw('off','Off: flip the switch, then tap <b>Allow</b> on the popup');
+ setSw('off','Off: flip the switch, then tap <b>Allow</b> on the popup. You can still join and listen with it off.');render();
 }
 $('micSw').addEventListener('click',()=>{beep(1,1);if(stream)micOff();else micOn()});
 $('retryBtn').addEventListener('click',()=>{beep(1,1);micOn().then(ok=>{if(!ok&&!$('blocked').hidden)location.reload()})});
 // if permission was already granted earlier, switch on by itself
 try{navigator.permissions&&navigator.permissions.query({name:'microphone'}).then(p=>{
- if(p.state==='granted'&&online)micOn();
+ if(p.state==='granted'&&online&&!stream)$('micState').innerHTML='Allowed before. Flip on to talk, or leave off to just listen.';
  if(p.state==='denied'){if(framed){showHelp('framed')}else{setSw('off','Blocked');$('blocked').hidden=false}}
- p.onchange=()=>{if(p.state==='granted'&&!stream)micOn();if(p.state==='denied'&&!stream){setSw('off','Blocked');$('blocked').hidden=false}}}).catch(()=>{})}catch(e){}
+ p.onchange=()=>{if(p.state==='granted'&&!stream&&!$('blocked').hidden)micOn();if(p.state==='denied'&&!stream){setSw('off','Blocked');$('blocked').hidden=false}}}).catch(()=>{})}catch(e){}
 
 /* ---------- join / leave ---------- */
 $('joinBtn').addEventListener('click',async()=>{
@@ -2731,8 +2738,7 @@ $('joinBtn').addEventListener('click',async()=>{
  channel=clean($('ch').value);myName=$('nm').value.trim().slice(0,20)||'Unit '+Math.floor(10+Math.random()*90);
  if(!channel){err.textContent='Enter a channel name.';err.hidden=false;return}
  $('ch').value=channel;$('fromLink').hidden=true;try{localStorage.setItem('wt-name',myName);localStorage.setItem('wt-ch',channel)}catch(e){}
- if(!(await micOn())){err.textContent='Turn on the microphone in Step 1 first.';err.hidden=false;$('micCard').scrollIntoView({behavior:'smooth'});return}
- stream.getAudioTracks().forEach(t=>t.enabled=true);
+ if(stream)stream.getAudioTracks().forEach(t=>t.enabled=true);
  if(typeof mqtt==='undefined'){err.textContent='Radio engine failed to load. Refresh the page.';err.hidden=false;return}
  leaving=false;$('joinCard').hidden=true;$('onCard').hidden=false;$('ptt').disabled=false;
  showQR();start().catch(()=>{err.textContent='Couldn\'t start the radio. Refresh and try again.';err.hidden=false});render();window.scrollTo({top:0,behavior:'smooth'});
@@ -2755,7 +2761,7 @@ showQR();
 
 const ptt=$('ptt');
 document.addEventListener('pointerdown',playAll,true);
-ptt.addEventListener('pointerdown',e=>{if(ptt.disabled)return;e.preventDefault();try{ptt.setPointerCapture(e.pointerId)}catch(_){}setTalk(true)});
+ptt.addEventListener('pointerdown',e=>{if(ptt.disabled)return;e.preventDefault();if(!stream){micOn();return}try{ptt.setPointerCapture(e.pointerId)}catch(_){}setTalk(true)});
 ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>ptt.addEventListener(ev,()=>setTalk(false)));
 ptt.addEventListener('contextmenu',e=>e.preventDefault());
 document.addEventListener('keydown',e=>{if(e.code==='Space'&&!e.repeat&&!ptt.disabled&&document.activeElement.tagName!=='INPUT'){e.preventDefault();setTalk(true)}});
