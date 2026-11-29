@@ -4,6 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1b1d1f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/favicon.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Site Radio">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <title>Site Radio</title>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -64,6 +71,9 @@ li .you{color:var(--mute);margin-left:6px;font-size:14px}
 .note{font-size:14px;color:var(--mute);margin:10px 0 0}
 .err{color:#ff8a80}
 [hidden]{display:none!important}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#andInstall .btn,#iosInstall .btn{margin-top:12px}
+.btn.inst{min-height:40px;padding:0 14px;font-size:15px;background:var(--body);color:var(--char)}
 .okc{color:#5fd97a}
 .vlink{margin-left:auto;font-size:13px;color:var(--mute);white-space:nowrap}.vlink.good{color:#5fd97a}.vlink.bad{color:#ff8a80}
 .lvl{flex:none;width:44px;height:8px;margin-left:8px;border-radius:4px;background:#121314;overflow:hidden}.lvl i{display:block;height:100%;width:0;background:#ffa600}
@@ -86,7 +96,24 @@ li .you{color:var(--mute);margin-left:6px;font-size:14px}
 </head>
 <body>
 <div class="wrap">
- <h1>Site Radio</h1>
+ <div class="top"><h1>Site Radio</h1><button class="btn inst" id="installBtn" hidden>Install app</button></div>
+ <section class="card warn" id="iosInstall" hidden>
+  <h2>Add Site Radio to your Home Screen</h2>
+  <ol class="steps">
+   <li>Tap the <b>Share</b> button (the square with an arrow) at the bottom of Safari.</li>
+   <li>Scroll down and tap <b>Add to Home Screen</b>.</li>
+   <li>Tap <b>Add</b>. Site Radio now opens from its own icon, full screen.</li>
+  </ol>
+  <button class="btn ghost" id="iosClose">Got it</button>
+ </section>
+ <section class="card warn" id="andInstall" hidden>
+  <h2>Install Site Radio</h2>
+  <ol class="steps">
+   <li>Tap the <b>⋮</b> menu at the top right of Chrome.</li>
+   <li>Tap <b>Add to Home screen</b> (or <b>Install app</b>), then <b>Install</b>.</li>
+  </ol>
+  <button class="btn ghost" id="andClose">Got it</button>
+ </section>
 
  <div class="radio">
   <div class="lcd" aria-live="polite">
@@ -2841,6 +2868,23 @@ document.addEventListener('visibilitychange',()=>{
  }
 });
 window.addEventListener('pagehide',()=>{try{netStop()}catch(e){}});
+
+/* ---------- install as an app ---------- */
+const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+let installEvt=null;
+if('serviceWorker' in navigator&&online)navigator.serviceWorker.register('sw.js').catch(()=>{});
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;if(!standalone)$('installBtn').hidden=false});
+window.addEventListener('appinstalled',()=>{installEvt=null;$('installBtn').hidden=true;$('andInstall').hidden=true});
+// iPhone Safari never offers a prompt, so show the button and walk them through Share > Add to Home Screen
+if(!standalone&&online&&isIOS&&!iosOther)$('installBtn').hidden=false;
+// Android: show the button anyway; if Chrome hasn't offered its prompt yet, explain the menu route
+if(!standalone&&online&&isAndroid)$('installBtn').hidden=false;
+$('installBtn').addEventListener('click',async()=>{
+ if(installEvt){installEvt.prompt();try{const r=await installEvt.userChoice;if(r.outcome==='accepted')$('installBtn').hidden=true}catch(e){}installEvt=null;return}
+ const box=isIOS?$('iosInstall'):$('andInstall');box.hidden=false;box.scrollIntoView({behavior:'smooth',block:'center'});
+});
+$('iosClose').addEventListener('click',()=>$('iosInstall').hidden=true);
+$('andClose').addEventListener('click',()=>$('andInstall').hidden=true);
 
 render();
 }
