@@ -42,8 +42,6 @@ h1{font:700 22px/1.1 "Chakra Petch",Inter,sans-serif;margin:6px 0 0;letter-spaci
 .ptt.voxtx{background:radial-gradient(circle at 35% 30%,#ff6a5e,var(--red) 70%);color:#fff}
 .ptt.voxtx small{color:#fff}
 .ol{margin:4px 0 14px;padding-bottom:14px;border-bottom:1px solid #3a3d40}
-#olMore{margin:-6px 0 14px}#olMore input[type=range]{padding:0;accent-color:var(--body);height:32px}
-#olMore .meter{position:relative;overflow:visible}#voxTh{position:absolute;top:-4px;width:3px;height:20px;background:#fff;border-radius:2px}
 .ptt.listen{background:radial-gradient(circle at 35% 30%,#3a3e42,#25282b 70%);color:var(--mute)}
 .ptt:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .led{display:inline-block;width:10px;height:10px;border-radius:50%;background:#555;margin-right:6px;vertical-align:middle}
@@ -154,14 +152,10 @@ li .you{color:var(--mute);margin-left:6px;font-size:14px}
   <h2>On the channel</h2>
   <button class="btn go" id="soundBtn" hidden>Tap to turn on sound</button>
   <div class="sw-row ol">
-   <div><div class="sw-label">Open line (hands-free)</div><div class="note tight">No need to hold the button: it sends whenever you speak, and goes quiet when you stop or someone else is talking.</div></div>
+   <div><div class="sw-label">Open line (hands-free)</div><div class="note tight">Your mic stays live the whole time, like a phone call. Everyone can talk at once and you'll hear them all. Use earbuds so your speaker doesn't echo into your mic.</div></div>
    <button class="sw" id="olSw" role="switch" aria-checked="false" aria-label="Open line"><span></span></button>
   </div>
-  <div id="olMore" hidden>
-   <label for="sens">Pick-up sensitivity: turn it down if background noise keeps you live</label>
-   <input type="range" id="sens" min="1" max="10" value="5">
-   <div class="meter"><div id="voxMeter"></div><b id="voxTh"></b></div>
-  </div>
+
   <ul id="roster"></ul>
   <p class="note" id="netSt" hidden></p>
   <p class="note">You can leave this screen and keep listening. Your mic switches off while you're away and back on when you return. On iPhone, keep the radio open on screen.</p>
@@ -2513,16 +2507,17 @@ function beep(f1,f2){ // short squelch chirp
 
 /* ---------- relay network (MQTT over secure websockets, audio end-to-end encrypted) ---------- */
 const BROKERS=window.SR_BROKERS||['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/mqtt'];
-const RATE=12000,FRAME=1200; // 12 kHz voice, 100 ms per packet
-let clients=[],topic='',key=null,myId=null,seq=0,hbT=0,sweepT=0,proc=null,micSrc=null;
+const RATE=12000,FRAME=720; // 12 kHz voice, 60 ms per packet
+let clients=[],topic='',key=null,myId=null,seq=0,hbT=0,sweepT=0,proc=null,micSrc=null,audioSub=null;
 const seen=new Map();
+let openLine=false;
 
+function rxNames(now){return [...peers.values()].filter(p=>p.talk||now-(p.lastLoud||0)<500).map(p=>p.name||'Someone')}
 function render(){
  $('lcdCh').textContent='CH '+(channel||'--').toUpperCase();
- const now=Date.now();
- const rx=[...peers.values()].filter(p=>p.talk||now-(p.lastAudio||0)<500).map(p=>p.name||'Someone');
- const links=clients.filter(c=>c.connected).length;
- $('lcdSt').textContent=talking?'TX  You are live':voxOn?'TX  Open line':rx.length?'RX  '+rx.join(', '):!peer?'Standby':links?'Channel clear':'Connecting…';
+ const now=Date.now(),rx=rxNames(now);
+ const links=clients.filter(c=>c.connected).length,live=talking||(openLine&&!!stream&&!!peer);
+ $('lcdSt').textContent=talking?'TX  You are live':(live&&rx.length)?'OPEN  '+rx.join(', '):live?'TX  Open line':rx.length?'RX  '+rx.join(', '):!peer?'Standby':links?'Channel clear':'Connecting…';
  $('lcdN').textContent=peer?(peers.size+1)+' on':'';
  const ns=$('netSt');
  if(ns){ns.hidden=!peer;ns.className='note '+(links?'okc':'err');
@@ -2530,16 +2525,15 @@ function render(){
  const ul=$('roster');ul.textContent='';
  const add=(name,cls,you,p)=>{const li=document.createElement('li');const d=document.createElement('span');d.className='led '+cls;li.append(d,document.createTextNode(name));
   if(you){const y=document.createElement('span');y.className='you';y.textContent='(you)';li.append(y)}
-  if(p){const v=document.createElement('span');const ok=now-p.last<10000;v.className='vlink '+(ok?'good':'bad');v.textContent=ok?'connected':'signal lost';li.append(v);
+  if(p){const v=document.createElement('span');const ok=now-p.last<10000;v.className='vlink '+(ok?'good':'bad');v.textContent=ok?(p.open?'open line':'connected'):'signal lost';li.append(v);
    const m=document.createElement('span');m.className='lvl';const f=document.createElement('i');m.append(f);p.lvlEl=f;li.append(m)}
   ul.append(li)};
- add((myName||'You')+(!stream?' · listening':openLine?' · open line':''),(talking||voxOn)?'tx':'ok',true);
- for(const p of peers.values())add(p.name||'Someone',(p.talk||now-(p.lastAudio||0)<500)?'rx':'ok',false,p);
+ add((myName||'You')+(!stream?' · listening':openLine?' · open line':''),live?'tx':'ok',true);
+ for(const p of peers.values())add(p.name||'Someone',(p.talk||now-(p.lastLoud||0)<500)?'rx':'ok',false,p);
  if(peer&&!peers.size){const li=document.createElement('li');li.className='note';li.textContent='Waiting for others to join this channel…';ul.append(li)}
  const b=$('ptt');b.classList.toggle('on',talking);
- $('pttHint').textContent=!peer?'Join a channel first':!stream?'Listening only. Tap to turn on your mic':talking?'Release to stop':rx.length?'Channel busy – wait':'Hold to talk';
- b.classList.toggle('listen',!!peer&&!stream);b.classList.toggle('vox',!!peer&&openLine&&!talking);b.classList.toggle('voxtx',voxOn&&!talking);
- if(peer&&stream&&openLine&&!talking)$('pttHint').textContent=voxOn?'Open line: you\'re live':'Open line on. Just talk';
+ $('pttHint').textContent=!peer?'Join a channel first':!stream?'Listening only. Tap to turn on your mic':talking?'Release to stop':openLine?'Open line: you\'re live. Just talk':rx.length?'Channel busy – wait':'Hold to talk';
+ b.classList.toggle('listen',!!peer&&!stream);b.classList.toggle('voxtx',live&&!talking);
  $('olSw').setAttribute('aria-checked',openLine?'true':'false');
 }
 
@@ -2553,10 +2547,17 @@ async function pack(type,payload){
  const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},key,plain));
  const out=new Uint8Array(12+ct.length);out.set(iv);out.set(ct,12);return out;
 }
-function publish(bytes){for(const c of clients)if(c.connected)try{c.publish(topic,bytes,{qos:0})}catch(e){}}
-async function sendJSON(o){if(!key)return;publish(await pack(2,new TextEncoder().encode(JSON.stringify(o))))}
-async function sendAudio(u8){if(!key)return;publish(await pack(1,u8))}
-function hello(){sendJSON({t:'hi',name:myName,talk:talking})}
+// control messages go through every relay; audio is sent to every relay but each phone listens to just one, to save data
+function publish(t,bytes){for(const c of clients)if(c.connected)try{c.publish(t,bytes,{qos:0})}catch(e){}}
+async function sendJSON(o){if(!key)return;publish(topic+'/c',await pack(2,new TextEncoder().encode(JSON.stringify(o))))}
+async function sendAudio(u8){if(!key)return;publish(topic+'/a',await pack(1,u8))}
+function hello(){sendJSON({t:'hi',name:myName,talk:talking,open:openLine&&!!stream})}
+function pickAudio(){
+ if(audioSub&&audioSub.connected&&clients.includes(audioSub))return;
+ const old=audioSub;audioSub=clients.find(c=>c.connected)||null;
+ if(old&&old.connected)try{old.unsubscribe(topic+'/a')}catch(e){}
+ if(audioSub)audioSub.subscribe(topic+'/a',{qos:0});
+}
 
 async function onMsg(_t,buf){
  if(!key)return;
@@ -2565,13 +2566,14 @@ async function onMsg(_t,buf){
   const plain=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},key,b.slice(12)));
   const id=hex(plain.slice(1,9));if(id===hex(myId))return;
   const s=new DataView(plain.buffer).getUint32(9),k=id+':'+s;
-  if(seen.has(k))return;seen.set(k,1);if(seen.size>800)for(const kk of [...seen.keys()].slice(0,400))seen.delete(kk);
+  if(seen.has(k))return;seen.set(k,1);if(seen.size>1500)for(const kk of [...seen.keys()].slice(0,750))seen.delete(kk);
   let p=peers.get(id);const isNew=!p;if(!p){p={name:'',talk:false,last:0};peers.set(id,p)}
   p.last=Date.now();
   if(plain[0]===1){p.lastAudio=Date.now();playFrame(p,plain.subarray(13));return}
   if(p.jseq!==undefined&&s<=p.jseq)return; p.jseq=s; // ignore an older state message arriving late via another relay
- const m=JSON.parse(new TextDecoder().decode(plain.subarray(13)));if(!m||typeof m!=='object')return;
+  const m=JSON.parse(new TextDecoder().decode(plain.subarray(13)));if(!m||typeof m!=='object')return;
   if(typeof m.name==='string')p.name=m.name.slice(0,20);
+  if(typeof m.open==='boolean')p.open=m.open;
   if(m.t==='hi'){p.talk=!!m.talk;if(isNew)hello()}
   else if(m.t==='talk'){const was=p.talk;p.talk=!!m.on;if(was!==p.talk)beep(p.talk?700:900,p.talk?900:500)}
   else if(m.t==='bye'){peers.delete(id)}
@@ -2579,51 +2581,62 @@ async function onMsg(_t,buf){
  }catch(e){} // wrong channel key or junk: ignore
 }
 
-/* mu-law codec (telephone standard, 8 bits per sample) */
-function mulawEnc(x){let s=Math.max(-1,Math.min(1,x))*32635|0;const sign=s<0?0x80:0;if(sign)s=-s;s+=0x84;let e=7;for(let m=0x4000;!(s&m)&&e>0;e--,m>>=1);const man=(s>>(e+3))&0x0f;return ~(sign|(e<<4)|man)&0xff}
-const MU=new Float32Array(256);for(let i=0;i<256;i++){const u=~i&0xff,sign=u&0x80,e=(u>>4)&7,man=u&0x0f;let s=((man<<3)+0x84)<<e;s-=0x84;MU[i]=(sign?-s:s)/32768}
+/* IMA ADPCM codec: 4 bits per sample (half the data of phone-line audio); each packet carries its own start state, so a lost packet can't garble the next */
+const STEP=[7,8,9,10,11,12,13,14,16,17,19,21,23,25,28,31,34,37,41,45,50,55,60,66,73,80,88,97,107,118,130,143,157,173,190,209,230,253,279,307,337,371,408,449,494,544,598,658,724,796,876,963,1060,1166,1282,1411,1552,1707,1878,2066,2272,2499,2749,3024,3327,3660,4026,4428,4871,5358,5894,6484,7132,7845,8630,9493,10442,11487,12635,13899,15289,16818,18500,20350,22385,24623,27086,29794,32767];
+const IDX=[-1,-1,-1,-1,2,4,6,8];
+function adpcmEnc(pcm,st){
+ const out=new Uint8Array(3+(pcm.length>>1));const dv=new DataView(out.buffer);dv.setInt16(0,st.pred,true);out[2]=st.idx;
+ let pred=st.pred,idx=st.idx;
+ for(let i=0;i<pcm.length;i++){
+  const step=STEP[idx];let diff=pcm[i]-pred,code=0;if(diff<0){code=8;diff=-diff}
+  let dq=step>>3;if(diff>=step){code|=4;diff-=step;dq+=step}if(diff>=step>>1){code|=2;diff-=step>>1;dq+=step>>1}if(diff>=step>>2){code|=1;dq+=step>>2}
+  pred+=code&8?-dq:dq;if(pred>32767)pred=32767;else if(pred<-32768)pred=-32768;
+  idx+=IDX[code&7];if(idx<0)idx=0;else if(idx>88)idx=88;
+  if(i&1)out[3+(i>>1)]|=code<<4;else out[3+(i>>1)]=code;
+ }
+ st.pred=pred;st.idx=idx;return out;
+}
+function adpcmDec(u8){
+ const dv=new DataView(u8.buffer,u8.byteOffset,u8.byteLength);let pred=dv.getInt16(0,true),idx=Math.min(88,u8[2]);
+ const n=(u8.length-3)*2,out=new Float32Array(n);
+ for(let i=0;i<n;i++){
+  const code=(u8[3+(i>>1)]>>((i&1)*4))&15,step=STEP[idx];
+  let dq=step>>3;if(code&4)dq+=step;if(code&2)dq+=step>>1;if(code&1)dq+=step>>2;
+  pred+=code&8?-dq:dq;if(pred>32767)pred=32767;else if(pred<-32768)pred=-32768;
+  idx+=IDX[code&7];if(idx<0)idx=0;else if(idx>88)idx=88;
+  out[i]=pred/32768;
+ }
+ return out;
+}
 
 function playFrame(p,u8){
- if(!actx)return;
- const n=u8.length,outRate=actx.sampleRate,outN=Math.round(n*outRate/RATE);
+ if(!actx||u8.length<4)return;
+ const pcm=adpcmDec(u8),n=pcm.length,outRate=actx.sampleRate,outN=Math.round(n*outRate/RATE);
  const buf=actx.createBuffer(1,outN,outRate),d=buf.getChannelData(0);
  let peak=0;
- for(let i=0;i<outN;i++){const x=i*RATE/outRate,j=x|0,f=x-j,a=MU[u8[j]],c=MU[u8[Math.min(n-1,j+1)]];const v=a+(c-a)*f;d[i]=v;const av=v<0?-v:v;if(av>peak)peak=av}
+ for(let i=0;i<outN;i++){const x=i*RATE/outRate,j=x|0,f=x-j,a=pcm[j],c=pcm[Math.min(n-1,j+1)];const v=a+(c-a)*f;d[i]=v;const av=v<0?-v:v;if(av>peak)peak=av}
+ if(peak>0.04)p.lastLoud=Date.now();
  const now=actx.currentTime;
- if(!p.next||p.next<now+0.04||p.next>now+1.5)p.next=now+0.25; // small jitter buffer
+ if(!p.next||p.next<now+0.02||p.next>now+0.8)p.next=now+0.15; // short jitter buffer: about 0.15 s
  const src=actx.createBufferSource();src.buffer=buf;src.connect(actx.destination);src.start(p.next);p.next+=buf.duration;
  if(p.lvlEl)p.lvlEl.style.width=Math.min(100,peak*160)+'%';
  clearTimeout(p.lvlOff);p.lvlOff=setTimeout(()=>{if(p.lvlEl)p.lvlEl.style.width='0%';render()},650);
  if(actx.state!=='running')soundBtn();
 }
 
-function stopCapture(){if(voxOn)setVox(false);try{proc&&proc.disconnect();micSrc&&micSrc.disconnect()}catch(e){}proc=micSrc=null}
-/* open line = hands-free, voice-activated (like VOX on a real radio): it sends only while you're speaking,
-   and won't start while someone else is coming through, so the speaker can't echo back into your mic */
-let openLine=false,voxOn=false,voxUntil=0,voxLevel=0;
-function sens(){const v=+($('sens')&&$('sens').value||5);return 0.045*Math.pow(0.72,v)} // higher = picks up quieter speech
-function hearingOthers(){const t=Date.now();for(const p of peers.values())if(t-(p.lastAudio||0)<350)return true;return false}
-function setVox(on){if(on===voxOn)return;voxOn=on;sendJSON({t:'talk',on,name:myName});render()}
+function stopCapture(){try{proc&&proc.disconnect();micSrc&&micSrc.disconnect()}catch(e){}proc=micSrc=null}
+/* open line = your mic stays live the whole time, like a phone call; everyone can talk at once and you hear them mixed together */
 function startCapture(){
  if(!stream||!actx||proc)return;
  micSrc=actx.createMediaStreamSource(stream);
- proc=actx.createScriptProcessor(2048,1,1);
- const ratio=actx.sampleRate/RATE;let acc=0,cnt=0,ph=0,fr=new Uint8Array(FRAME),fi=0,pre=null;
+ proc=actx.createScriptProcessor(1024,1,1);
+ const ratio=actx.sampleRate/RATE,st={pred:0,idx:0};let acc=0,cnt=0,ph=0,fr=new Int16Array(FRAME),fi=0;
  proc.onaudioprocess=e=>{
+  if(!(talking||openLine)||!peer){acc=cnt=ph=fi=0;st.pred=0;st.idx=0;return}
   const x=e.inputBuffer.getChannelData(0);
-  if(!talking&&!openLine){acc=cnt=ph=fi=0;pre=null;if(voxOn)setVox(false);return}
-  if(openLine&&!talking){
-   let sq=0;for(let i=0;i<x.length;i++)sq+=x[i]*x[i];const rms=Math.sqrt(sq/x.length);voxLevel=rms;
-   const now=Date.now();
-   if(rms>sens()&&(voxOn||!hearingOthers()))voxUntil=now+900;
-   const want=now<voxUntil;
-   if(want&&!voxOn){setVox(true);if(pre)sendAudio(pre)} // include the 100 ms just before you started, so first words aren't clipped
-   else if(!want&&voxOn)setVox(false);
-  }
-  const sending=talking||voxOn;
   for(let i=0;i<x.length;i++){acc+=x[i];cnt++;ph++;
-   if(ph>=ratio){fr[fi++]=mulawEnc(acc/cnt);acc=0;cnt=0;ph-=ratio;
-    if(fi===FRAME){if(sending)sendAudio(fr);else pre=fr;fr=new Uint8Array(FRAME);fi=0}}}
+   if(ph>=ratio){let v=acc/cnt;v=v>1?1:v<-1?-1:v;fr[fi++]=v*32767|0;acc=0;cnt=0;ph-=ratio;
+    if(fi===FRAME){sendAudio(adpcmEnc(fr,st));fi=0}}}
  };
  const z=actx.createGain();z.gain.value=0;micSrc.connect(proc);proc.connect(z);z.connect(actx.destination);
 }
@@ -2639,18 +2652,18 @@ function soundBtn(){$('soundBtn').hidden=!(peer&&actx&&actx.state!=='running')}
 async function start(){
  actx=actx||new (window.AudioContext||window.webkitAudioContext)();try{await actx.resume()}catch(e){}
  myId=crypto.getRandomValues(new Uint8Array(8));seq=(Math.random()*1e6)|0;
- const kb=await sha('siteradio-v1|key|'+channel);
+ const kb=await sha('siteradio-v2|key|'+channel);
  key=await crypto.subtle.importKey('raw',kb.slice(0,16),'AES-GCM',false,['encrypt','decrypt']);
- topic='siteradio/v1/'+hex(await sha('siteradio-v1|topic|'+channel)).slice(0,32);
+ topic='siteradio/v2/'+hex(await sha('siteradio-v2|topic|'+channel)).slice(0,32);
  peer={id:hex(myId)};
  clients=BROKERS.map(url=>{
   const c=mqtt.connect(url,{clientId:'sr_'+hex(crypto.getRandomValues(new Uint8Array(6))),clean:true,keepalive:20,reconnectPeriod:3000,connectTimeout:8000,protocolVersion:4});
-  c.on('connect',()=>{c.subscribe(topic,{qos:0},()=>{hello();render()})});
+  c.on('connect',()=>{c.subscribe(topic+'/c',{qos:0},()=>{hello();render()});if(audioSub===c)c.subscribe(topic+'/a',{qos:0});pickAudio()});
   c.on('message',onMsg);
-  c.on('close',render);c.on('offline',render);c.on('error',()=>{});
+  c.on('close',()=>{if(audioSub===c){audioSub=null;pickAudio()}render()});c.on('offline',render);c.on('error',()=>{});
   return c});
  if(stream)startCapture();
- hbT=setInterval(hello,4000);
+ hbT=setInterval(()=>{hello();pickAudio()},4000);
  startCarrier();
  try{if('mediaSession' in navigator){navigator.mediaSession.metadata=new MediaMetadata({title:'Site Radio',artist:'Channel '+channel.toUpperCase(),album:'Listening'})}}catch(e){}
  sweepT=setInterval(()=>{const t=Date.now();let ch=false;for(const [id,p] of peers)if(t-p.last>20000){peers.delete(id);ch=true}if(ch)render();else render()},2000);
@@ -2667,9 +2680,9 @@ function netStop(){
  clearInterval(hbT);clearInterval(sweepT);
  const cs=clients;clients=[];
  const done=()=>setTimeout(()=>cs.forEach(c=>{try{c.end(true)}catch(e){}}),300);
- try{if(key&&cs.some(c=>c.connected))pack(2,new TextEncoder().encode(JSON.stringify({t:'bye'}))).then(pk=>{for(const c of cs)if(c.connected)try{c.publish(topic,pk,{qos:0})}catch(e){}done()},done);else done()}catch(e){done()}
+ try{if(key&&cs.some(c=>c.connected))pack(2,new TextEncoder().encode(JSON.stringify({t:'bye'}))).then(pk=>{for(const c of cs)if(c.connected)try{c.publish(topic+'/c',pk,{qos:0})}catch(e){}done()},done);else done()}catch(e){done()}
  try{proc&&proc.disconnect();micSrc&&micSrc.disconnect()}catch(e){}proc=micSrc=null;
- peers.clear();peer=null;key=null;
+ peers.clear();peer=null;key=null;audioSub=null;
 }
 
 /* ---------- online check + QR ---------- */
@@ -2756,7 +2769,7 @@ async function micOn(){
   else setSw('off','Couldn\'t start the microphone. Try again.'+code);
   return false}
  stream.getAudioTracks().forEach(t=>t.enabled=true);
- setSw('on','<b>On.</b> Your mic only goes live while you hold the talk button.');
+ setSw('on','<b>On.</b> Your mic only sends while you hold the talk button or have Open line on.');
  if(peer)startCapture();render();
  startMeter();return true;
 }
@@ -2765,7 +2778,7 @@ function micOff(){
  stopMeter();if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;
  setSw('off','Off: flip the switch, then tap <b>Allow</b> on the popup. You can still join and listen with it off.');render();
 }
-$('micSw').addEventListener('click',()=>{autoMic=false;beep(1,1);if(stream){openLine=false;$('olMore').hidden=true;micOff()}else micOn()});
+$('micSw').addEventListener('click',()=>{autoMic=false;beep(1,1);if(stream){openLine=false;micOff();hello()}else micOn()});
 $('retryBtn').addEventListener('click',()=>{beep(1,1);micOn().then(ok=>{if(!ok&&!$('blocked').hidden)location.reload()})});
 // if permission was already granted earlier, switch on by itself
 try{navigator.permissions&&navigator.permissions.query({name:'microphone'}).then(p=>{
@@ -2786,22 +2799,18 @@ $('joinBtn').addEventListener('click',async()=>{
  showQR();start().catch(()=>{err.textContent='Couldn\'t start the radio. Refresh and try again.';err.hidden=false});render();window.scrollTo({top:0,behavior:'smooth'});
 });
 function leave(){
- setTalk(false);openLine=false;$('olMore').hidden=true;voxUntil=0;leaving=true;netStop();
+ setTalk(false);openLine=false;leaving=true;netStop();
  $('joinCard').hidden=false;$('onCard').hidden=true;$('ptt').disabled=true;render();
 }
 $('leaveBtn').addEventListener('click',leave);
 $('olSw').addEventListener('click',async()=>{
  beep(1,1);
  if(!openLine&&!stream){if(!(await micOn()))return}
- openLine=!openLine;$('olMore').hidden=!openLine;
- if(!openLine){voxUntil=0;if(voxOn)setVox(false)}
+ openLine=!openLine;hello();
  try{localStorage.setItem('wt-ol',openLine?'1':'')}catch(e){}
  render();
 });
-try{$('sens').value=localStorage.getItem('wt-sens')||5}catch(e){}
-$('sens').addEventListener('input',()=>{try{localStorage.setItem('wt-sens',$('sens').value)}catch(e){}});
-setInterval(()=>{if(!openLine||$('olMore').hidden)return; // live pick-up meter with the threshold marked
- $('voxMeter').style.width=Math.min(100,voxLevel/0.06*100)+'%';$('voxTh').style.left=Math.min(100,sens()/0.06*100)+'%'},100);
+
 $('soundBtn').addEventListener('click',()=>{beep(1,1);playAll()});
 
 async function copyLink(){
