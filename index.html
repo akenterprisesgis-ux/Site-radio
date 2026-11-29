@@ -162,6 +162,23 @@ main>.card.warn{margin:0 0 14px}
 body:not(.joined) .whenOn{display:none!important}body.joined .whenOff{display:none!important}
 body.joined #joinCard{display:none}
 @media(min-width:700px){main{padding-top:22px}}
+
+.pvbar{display:flex;align-items:center;gap:12px;margin-top:14px;padding:12px 14px;border-radius:16px;background:#3b2a6b;border:1px solid #8b6cff}
+.pvbar>div{flex:1;min-width:0}.pvbar b{display:block}.pvbar small{display:block;color:#cfc4ff;font-size:13px;line-height:1.35}
+.pvav{flex:none;width:40px;height:40px}.pvav svg{width:100%;height:100%;display:block}
+.pvbar .btn{min-height:40px;padding:0 16px;background:#fff;color:#2a1b57}
+body.private .device{background:linear-gradient(160deg,#b49bff,#8b6cff 45%,#6a4ee0)}
+body.private .lcd{background:#ddd2ff;color:#2a1b57}
+#roster li.tap{cursor:pointer;border-radius:10px;margin:0 -8px;padding-left:8px;padding-right:8px}
+#roster li.tap:active{background:#ffffff10}
+#roster li.pvme{background:#3b2a6b}
+.sheet-bg{position:fixed;inset:0;z-index:50;display:flex;align-items:flex-end;justify-content:center;background:#000a;padding:16px 16px calc(16px + env(safe-area-inset-bottom))}
+.sheet{width:100%;max-width:460px;background:#25282b;border:1px solid #3a3d40;border-radius:22px;padding:22px 18px 18px;text-align:center;animation:up .22s ease-out}
+.sheet h2{font:700 20px/1.25 "Chakra Petch",Inter,sans-serif;margin:8px 0 6px;text-wrap:balance}
+.shav{width:96px;height:96px;margin:0 auto}.shav svg{width:100%;height:100%;display:block}
+.shbtns{display:grid;gap:10px;margin-top:16px}.shbtns .btn{width:100%;margin:0}
+@keyframes up{from{transform:translateY(30px);opacity:0}to{transform:none;opacity:1}}
+@media(prefers-reduced-motion:reduce){.sheet{animation:none}}
 </style>
 </head>
 <body>
@@ -217,6 +234,7 @@ body.joined #joinCard{display:none}
    </div>
   </div>
 
+  <div class="pvbar whenOn" id="pvBar" hidden><span class="pvav" id="pvAv"></span><div><b id="pvTitle">Private chat</b><small>Only you two can hear this. The channel is muted.</small></div><button class="btn" id="pvEnd">End</button></div>
   <button class="btn go whenOn" id="soundBtn" hidden>Tap to turn on sound</button>
 
   <div class="quick whenOn">
@@ -249,6 +267,7 @@ body.joined #joinCard{display:none}
   </div>
   <section class="card whenOn" id="onCard" hidden>
    <h2>On the channel</h2>
+   <p class="note tight">Tap someone to ask for a private chat.</p>
    <ul id="roster"></ul>
    <p class="note" id="netSt" hidden></p>
    <div class="row"><button class="btn ghost" id="leaveBtn">Leave channel</button></div>
@@ -279,6 +298,11 @@ body.joined #joinCard{display:none}
    <p class="note tight" id="avName"></p>
    <div class="avgrid" id="avGrid" role="radiogroup" aria-label="Pick your character"></div>
   </section>
+  <section class="card" id="alertCard">
+   <h2>Private chat alerts</h2>
+   <p class="note tight" id="alertTxt">Get a phone notification when someone asks for a private chat while Site Radio is in the background.</p>
+   <button class="btn ghost" id="alertBtn">Turn on alerts</button>
+  </section>
   <section class="card" id="micCard">
    <h2>Microphone</h2>
    <div class="sw-row">
@@ -295,6 +319,10 @@ body.joined #joinCard{display:none}
   </section>
  </section>
 </main>
+
+<div class="sheet-bg" id="sheet" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="shTitle">
+ <div class="shav" id="shAv"></div><h2 id="shTitle"></h2><p class="note" id="shText"></p><div class="shbtns" id="shBtns"></div>
+</div></div>
 
 <nav class="tabs" aria-label="Sections">
  <button data-tab="radio" aria-current="page"><svg viewBox="0 0 24 24"><rect x="5" y="6" width="14" height="16" rx="3"/><path d="M10 6V2"/><rect x="8" y="9" width="8" height="3" rx="1"/><circle cx="12" cy="17" r="2.2"/></svg><span>Radio</span></button>
@@ -2677,7 +2705,7 @@ function speaking(p,now){return p.talk||now-(p.lastLoud||0)<450}
 function animTick(){ // flips talk/idle classes only, so running animations keep going smoothly
  const now=Date.now(),meLive=talking||(openLine&&!!stream&&!!peer),meTalk=talking||(meLive&&now-myLoud<350);
  const r=rows.get('me');if(r&&r.ra.firstChild)r.ra.firstChild.classList.toggle('talk',meTalk);
- let who=null;for(const [id,p] of peers){const t=speaking(p,now);const rr=rows.get(id);if(rr&&rr.ra.firstChild)rr.ra.firstChild.classList.toggle('talk',t);if(t&&!who)who=p}
+ let who=null;for(const [id,p] of peers){const t=speaking(p,now)&&(!privOn()||id===priv.id);const rr=rows.get(id);if(rr&&rr.ra.firstChild)rr.ra.firstChild.classList.toggle('talk',t);if(t&&!who)who=p}
  const showMe=meTalk||!who,av=showMe?myAv:(who.av||''),key=av+(showMe?':me':':'+(who.name||''));
  const st=$('stage');if(key!==stageKey){st.innerHTML=avSVG(av,'big');stageKey=key}
  if(st.firstChild){st.firstChild.classList.toggle('talk',showMe?meTalk:true);st.firstChild.classList.toggle('idle',showMe&&!meTalk)}
@@ -2690,9 +2718,10 @@ function buildPicker(){
   sync();if(peer)hello();stageKey='';render();const sv=b.querySelector('svg');sv.classList.remove('pop');void sv.getBoundingClientRect();sv.classList.add('pop')});
  sync();
 }
-function rxNames(now){return [...peers.values()].filter(p=>p.talk||now-(p.lastLoud||0)<500).map(p=>p.name||'Someone')}
+function rxNames(now){return [...peers.entries()].filter(([id,p])=>(!privOn()||id===priv.id)&&(p.talk||now-(p.lastLoud||0)<500)).map(([,p])=>p.name||'Someone')}
 function render(){
- document.body.classList.toggle('joined',!!peer);
+ document.body.classList.toggle('joined',!!peer);document.body.classList.toggle('private',privOn());
+ if(privOn()){$('pvBar').hidden=false;$('pvTitle').textContent='Private with '+pname(priv.id);$('pvAv').innerHTML=avSVG(pav(priv.id),'sm')}else $('pvBar').hidden=true;
  {const lk=clients.filter(c=>c.connected).length;$('hdrCh').textContent=peer?'CH '+channel.toUpperCase():'Not on a channel';$('hdrDot').className='dot'+(peer?(lk?' on':' wait'):'');
   const n=peers.size;$('crewBadge').hidden=!peer||!n;$('crewBadge').textContent=n;
   const live=talking||(openLine&&!!stream&&!!peer);$('micDot').className='qi'+(live?' live':stream?' on':'');
@@ -2702,16 +2731,17 @@ function render(){
  const links=clients.filter(c=>c.connected).length,live=talking||(openLine&&!!stream&&!!peer);
  $('lcdSt').textContent=talking?'TX  You are live':(live&&rx.length)?'OPEN  '+rx.join(', '):live?'TX  Open line':rx.length?'RX  '+rx.join(', '):!peer?'Standby':links?'Channel clear':'Connecting…';
  $('lcdN').textContent=peer?(peers.size+1)+' on':'';
+ if(privOn()){$('lcdSt').textContent=(talking?'TX  ':live?'OPEN  ':rx.length?'RX  ':'')+'Private · '+pname(priv.id);$('lcdN').textContent='1:1'}
  const ns=$('netSt');
  if(ns){ns.hidden=!peer;ns.className='note '+(links?'okc':'err');
   ns.textContent=links?'Connected to the relay ('+links+' of '+clients.length+' links up). Works on Wi-Fi and 4G.':'Can\'t reach the relay yet. Check this phone has internet. Retrying…'}
  const ul=$('roster'),keep=new Set();
  const row=(key,name,cls,you,p,av)=>{keep.add(key);let r=rows.get(key);
-  if(!r){const li=document.createElement('li');li.innerHTML='<span class="ra"></span><span class="led"></span><span class="nm"></span>'+(you?'<span class="you">(you)</span>':'<span class="vlink"></span><span class="lvl"><i></i></span>');
+  if(!r){const li=document.createElement('li');if(!you){li.className='tap';li.tabIndex=0;li.setAttribute('role','button');li.addEventListener('click',()=>onRowTap(key));li.addEventListener('keydown',e=>{if(e.key==='Enter')onRowTap(key)})}li.innerHTML='<span class="ra"></span><span class="led"></span><span class="nm"></span>'+(you?'<span class="you">(you)</span>':'<span class="vlink"></span><span class="lvl"><i></i></span>');
    r={li,ra:li.querySelector('.ra'),led:li.querySelector('.led'),nm:li.querySelector('.nm'),vl:li.querySelector('.vlink'),lv:li.querySelector('.lvl i'),av:''};rows.set(key,r)}
   if(r.av!==av){r.ra.innerHTML=avSVG(av,'sm');r.av=av}
   r.led.className='led '+cls;r.nm.textContent=name;
-  if(p){const ok=now-p.last<10000;r.vl.className='vlink '+(ok?'good':'bad');r.vl.textContent=ok?(p.open?'open line':'connected'):'signal lost';p.lvlEl=r.lv}
+  if(p){const ok=now-p.last<10000;r.vl.className='vlink '+(ok?'good':'bad');r.vl.textContent=!ok?'signal lost':(privOn()&&priv.id===key)?'private with you':p.priv?'in private chat':p.open?'open line':'connected';r.li.classList.toggle('pvme',privOn()&&priv.id===key);p.lvlEl=r.lv}
   ul.append(r.li)};
  row('me',(myName||'You')+(!stream?' · listening':openLine?' · open line':''),live?'tx':'ok',true,null,myAv);
  for(const [id,p] of peers)row(id,p.name||'Someone',(p.talk||now-(p.lastLoud||0)<500)?'rx':'ok',false,p,p.av||'');
@@ -2727,18 +2757,19 @@ function render(){
 async function sha(s){return new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)))}
 const hex=b=>[...b].map(x=>x.toString(16).padStart(2,'0')).join('');
 
-async function pack(type,payload){
+async function pack(type,payload,k){k=k||key;
  const head=new Uint8Array(13);head[0]=type;head.set(myId,1);new DataView(head.buffer).setUint32(9,seq++>>>0);
  const plain=new Uint8Array(13+payload.length);plain.set(head);plain.set(payload,13);
  const iv=crypto.getRandomValues(new Uint8Array(12));
- const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},key,plain));
+ const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},k,plain));
  const out=new Uint8Array(12+ct.length);out.set(iv);out.set(ct,12);return out;
 }
 // control messages go through every relay; audio is sent to every relay but each phone listens to just one, to save data
 function publish(t,bytes){for(const c of clients)if(c.connected)try{c.publish(t,bytes,{qos:0})}catch(e){}}
 async function sendJSON(o){if(!key)return;publish(topic+'/c',await pack(2,new TextEncoder().encode(JSON.stringify(o))))}
-async function sendAudio(u8){if(!key)return;publish(topic+'/a',await pack(1,u8))}
-function hello(){sendJSON({t:'hi',name:myName,av:myAv,talk:talking,open:openLine&&!!stream})}
+async function sendAudio(u8){if(!key)return;if(privOn()){const pv=priv;publish(pv.topic,await pack(1,u8,pv.key));return}publish(topic+'/a',await pack(1,u8))}
+async function sendTalk(on){const o={t:'talk',on,name:myName,av:myAv};if(privOn()){const pv=priv;publish(pv.topic,await pack(2,new TextEncoder().encode(JSON.stringify(o)),pv.key))}else sendJSON(o)}
+function hello(){sendJSON({t:'hi',name:myName,av:myAv,talk:talking&&!privOn(),open:openLine&&!!stream&&!privOn(),priv:privOn()})}
 function pickAudio(){
  if(audioSub&&audioSub.connected&&clients.includes(audioSub))return;
  const old=audioSub;audioSub=clients.find(c=>c.connected)||null;
@@ -2746,25 +2777,125 @@ function pickAudio(){
  if(audioSub)audioSub.subscribe(topic+'/a',{qos:0});
 }
 
+/* ---------- private chat: tap someone, they accept, and you two get your own line ----------
+   The two phones agree a fresh secret key between themselves (ECDH), so nobody else on the channel can listen in. */
+let priv=null; // {st:'calling'|'ringing'|'active', id, rid, kp, key, topic, theirPub, t}
+const PV_WAIT=30000;
+const b64=u=>btoa(String.fromCharCode(...u)),ub64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const privOn=()=>!!(priv&&priv.st==='active');
+async function newKP(){const kp=await crypto.subtle.generateKey({name:'ECDH',namedCurve:'P-256'},false,['deriveBits']);return {kp,pub:b64(new Uint8Array(await crypto.subtle.exportKey('raw',kp.publicKey)))}}
+async function deriveKey(kp,pub,rid){
+ const pk=await crypto.subtle.importKey('raw',ub64(pub),{name:'ECDH',namedCurve:'P-256'},false,[]);
+ const bits=new Uint8Array(await crypto.subtle.deriveBits({name:'ECDH',public:pk},kp.privateKey,256));
+ return crypto.subtle.importKey('raw',(await sha(hex(bits)+'|'+rid)).slice(0,16),'AES-GCM',false,['encrypt','decrypt']);
+}
+const pname=id=>{const p=peers.get(id);return (p&&p.name)||'Someone'},pav=id=>{const p=peers.get(id);return (p&&p.av)||''};
+
+function showSheet(o){
+ $('shAv').innerHTML=o.av!==undefined?avSVG(o.av,o.ring?'talk':'idle'):'';$('shAv').hidden=o.av===undefined;
+ $('shTitle').textContent=o.title;$('shText').textContent=o.text||'';
+ const bx=$('shBtns');bx.textContent='';
+ for(const b of o.buttons||[{label:'OK'}]){const el=document.createElement('button');el.className='btn '+(b.cls||'ghost');el.textContent=b.label;el.addEventListener('click',()=>{closeSheet();b.fn&&b.fn()});bx.append(el)}
+ $('sheet').hidden=false;const f=bx.querySelector('.go')||bx.firstChild;f&&f.focus();
+}
+function closeSheet(){$('sheet').hidden=true}
+let ringT=0;
+function ring(on){clearInterval(ringT);try{navigator.vibrate&&navigator.vibrate(on?[400,200,400]:0)}catch(e){}
+ if(on){const r=()=>{beep(880,660);setTimeout(()=>beep(880,660),350);try{navigator.vibrate&&navigator.vibrate([400,200,400])}catch(e){}};r();ringT=setInterval(r,1800)}}
+function notifyBg(title,body){
+ try{if(document.hidden&&'Notification' in window&&Notification.permission==='granted'&&navigator.serviceWorker)
+  navigator.serviceWorker.ready.then(r=>r.showNotification(title,{body,icon:'icons/icon-192.png',badge:'icons/icon-192.png',tag:'sr-private',renotify:true,requireInteraction:true,vibrate:[400,200,400]}))}catch(e){}
+}
+
+function onRowTap(id){
+ if(!peers.has(id)||!peer)return;
+ if(privOn()&&priv.id===id){showSheet({av:pav(id),title:'End private chat with '+pname(id)+'?',text:'You\'ll both go back to the channel.',buttons:[{label:'End chat',cls:'go',fn:()=>endPrivate(true)},{label:'Keep talking'}]});return}
+ if(priv){showSheet({title:'You\'re already in a private chat',text:'End it first, then try again.'});return}
+ showSheet({av:pav(id),title:'Talk privately with '+pname(id)+'?',text:'They\'ll get a request to accept or decline. While you\'re private, only you two can hear each other.',
+  buttons:[{label:'Send request',cls:'go',fn:()=>privRequest(id)},{label:'Cancel'}]});
+}
+async function privRequest(id){
+ if(priv||!peer)return;
+ const rid=hex(crypto.getRandomValues(new Uint8Array(8))),k=await newKP();
+ priv={st:'calling',id,rid,kp:k.kp};
+ sendJSON({t:'pv_req',to:id,rid,pub:k.pub,name:myName,av:myAv});
+ showSheet({av:pav(id),ring:true,title:'Calling '+pname(id)+'…',text:'Waiting for them to accept.',buttons:[{label:'Cancel',fn:()=>{if(priv&&priv.rid===rid){sendJSON({t:'pv_cancel',to:id,rid});clearTimeout(priv.t);priv=null;render()}}}]});
+ priv.t=setTimeout(()=>{if(priv&&priv.st==='calling'&&priv.rid===rid){sendJSON({t:'pv_cancel',to:id,rid});priv=null;showSheet({av:pav(id),title:'No answer',text:pname(id)+' didn\'t pick up.'});render()}},PV_WAIT);
+ render();
+}
+async function privAccept(){
+ if(!priv||priv.st!=='ringing')return;ring(false);
+ try{const k=await newKP();priv.key=await deriveKey(k.kp,priv.theirPub,priv.rid);sendJSON({t:'pv_ok',to:priv.id,rid:priv.rid,pub:k.pub});clearTimeout(priv.t);activatePrivate()}
+ catch(e){sendJSON({t:'pv_no',to:priv.id,rid:priv.rid});priv=null;render()}
+}
+function privDecline(){if(!priv||priv.st!=='ringing')return;ring(false);clearTimeout(priv.t);sendJSON({t:'pv_no',to:priv.id,rid:priv.rid});priv=null;render()}
+function activatePrivate(){
+ priv.st='active';priv.topic=topic+'/p/'+priv.rid;
+ for(const c of clients)if(c.connected)try{c.subscribe(priv.topic,{qos:0})}catch(e){}
+ if(talking)setTalk(false);
+ closeSheet();beep(660,990);setTimeout(()=>beep(990,1320),160);
+ const p=peers.get(priv.id);if(p){p.talk=false;p.lastLoud=0}
+ hello();stageKey='';render();goTab('radio');
+}
+function endPrivate(notify,why){
+ if(!priv)return;const was=priv;priv=null;clearTimeout(was.t);ring(false);
+ if(talking)setTalk(false);
+ if(was.st==='active'){
+  if(notify)sendJSON({t:'pv_end',to:was.id,rid:was.rid});
+  for(const c of clients)if(c.connected)try{c.unsubscribe(was.topic)}catch(e){}
+  beep(990,660);setTimeout(()=>beep(660,440),160);
+ }
+ if(why)showSheet({av:pav(was.id),title:why,text:'You\'re back on the channel.'});
+ hello();stageKey='';render();
+}
+async function onPrivMsg(id,m){ // control messages addressed to me
+ const okRid=typeof m.rid==='string'&&/^[0-9a-f]{16}$/.test(m.rid);if(!okRid)return;
+ const match=priv&&priv.id===id&&priv.rid===m.rid;
+ if(m.t==='pv_req'){
+  if(typeof m.pub!=='string'||m.pub.length>200)return;
+  if(priv){sendJSON({t:'pv_busy',to:id,rid:m.rid});return}
+  priv={st:'ringing',id,rid:m.rid,theirPub:m.pub};
+  ring(true);notifyBg('Private chat request',pname(id)+' wants to talk privately on Site Radio.');
+  showSheet({av:pav(id),ring:true,title:pname(id)+' wants to talk privately',text:'Only you two will hear each other. The channel goes quiet for you until you end the chat.',
+   buttons:[{label:'Accept',cls:'go',fn:privAccept},{label:'Decline',fn:privDecline}]});
+  priv.t=setTimeout(()=>{if(priv&&priv.st==='ringing'&&priv.rid===m.rid){privDecline();closeSheet()}},PV_WAIT);
+  render();
+ }
+ else if(m.t==='pv_ok'&&match&&priv.st==='calling'&&typeof m.pub==='string'){
+  try{priv.key=await deriveKey(priv.kp,m.pub,priv.rid);clearTimeout(priv.t);activatePrivate()}catch(e){priv=null;render()}
+ }
+ else if((m.t==='pv_no'||m.t==='pv_busy')&&match&&priv.st==='calling'){
+  clearTimeout(priv.t);priv=null;
+  showSheet({av:pav(id),title:m.t==='pv_busy'?pname(id)+' is busy':pname(id)+' said no',text:m.t==='pv_busy'?'They\'re already in a private chat. Try again later.':'You\'re still on the channel.'});render();
+ }
+ else if(m.t==='pv_cancel'&&match&&priv.st==='ringing'){ring(false);clearTimeout(priv.t);priv=null;closeSheet();
+  showSheet({av:pav(id),title:'Missed private chat',text:pname(id)+' tried to talk privately.'});render()}
+ else if(m.t==='pv_end'&&match&&priv.st==='active')endPrivate(false,pname(id)+' ended the private chat');
+}
+function privGone(id){if(priv&&priv.id===id){if(priv.st==='active')endPrivate(false,pname(id)+' left the channel');else{const r=priv.st==='ringing';ring(false);clearTimeout(priv.t);priv=null;if(r)closeSheet();render()}}}
+
 async function onMsg(_t,buf){
  if(!key)return;
  try{
   const b=new Uint8Array(buf);if(b.length<12+13+16)return;
-  const plain=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},key,b.slice(12)));
+  const onPriv=privOn()&&_t===priv.topic,dk=onPriv?priv.key:key;
+  const plain=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},dk,b.slice(12)));
   const id=hex(plain.slice(1,9));if(id===hex(myId))return;
   const s=new DataView(plain.buffer).getUint32(9),k=id+':'+s;
   if(seen.has(k))return;seen.set(k,1);if(seen.size>1500)for(const kk of [...seen.keys()].slice(0,750))seen.delete(kk);
   let p=peers.get(id);const isNew=!p;if(!p){p={name:'',talk:false,last:0};peers.set(id,p)}
   p.last=Date.now();
-  if(plain[0]===1){p.lastAudio=Date.now();playFrame(p,plain.subarray(13));return}
+  if(plain[0]===1){if(privOn()&&!onPriv)return; /* channel is muted during a private chat */ p.lastAudio=Date.now();playFrame(p,plain.subarray(13));return}
   if(p.jseq!==undefined&&s<=p.jseq)return; p.jseq=s; // ignore an older state message arriving late via another relay
   const m=JSON.parse(new TextDecoder().decode(plain.subarray(13)));if(!m||typeof m!=='object')return;
   if(typeof m.name==='string')p.name=m.name.slice(0,20);
   if(typeof m.open==='boolean')p.open=m.open;
   if(typeof m.av==='string'&&AVMAP[m.av])p.av=m.av;
-  if(m.t==='hi'){p.talk=!!m.talk;if(isNew)hello()}
+  if(typeof m.priv==='boolean')p.priv=m.priv;
+  if(typeof m.t==='string'&&m.t.startsWith('pv_')){if(m.to===hex(myId))await onPrivMsg(id,m);render();return}
+  if(m.t==='hi'){if(!(privOn()&&priv.id===id))p.talk=!!m.talk;if(isNew)hello()}
   else if(m.t==='talk'){const was=p.talk;p.talk=!!m.on;if(was!==p.talk)beep(p.talk?700:900,p.talk?900:500)}
-  else if(m.t==='bye'){peers.delete(id)}
+  else if(m.t==='bye'){privGone(id);peers.delete(id)}
   render();
  }catch(e){} // wrong channel key or junk: ignore
 }
@@ -2832,7 +2963,7 @@ function startCapture(){
 
 function setTalk(on){
  if(!stream||!peer||on===talking)return;
- talking=on;sendJSON({t:'talk',on,name:myName,av:myAv});beep(on?1200:900,on?1600:600);render();
+ talking=on;sendTalk(on);beep(on?1200:900,on?1600:600);render();
 }
 
 function playAll(){try{if(actx&&actx.state!=='running')actx.resume().then(soundBtn,()=>{})}catch(e){}}
@@ -2847,7 +2978,7 @@ async function start(){
  peer={id:hex(myId)};
  clients=BROKERS.map(url=>{
   const c=mqtt.connect(url,{clientId:'sr_'+hex(crypto.getRandomValues(new Uint8Array(6))),clean:true,keepalive:20,reconnectPeriod:3000,connectTimeout:8000,protocolVersion:4});
-  c.on('connect',()=>{c.subscribe(topic+'/c',{qos:0},()=>{hello();render()});if(audioSub===c)c.subscribe(topic+'/a',{qos:0});pickAudio()});
+  c.on('connect',()=>{c.subscribe(topic+'/c',{qos:0},()=>{hello();render()});if(privOn())c.subscribe(priv.topic,{qos:0});if(audioSub===c)c.subscribe(topic+'/a',{qos:0});pickAudio()});
   c.on('message',onMsg);
   c.on('close',()=>{if(audioSub===c){audioSub=null;pickAudio()}render()});c.on('offline',render);c.on('error',()=>{});
   return c});
@@ -2855,7 +2986,7 @@ async function start(){
  hbT=setInterval(()=>{hello();pickAudio()},4000);
  startCarrier();
  try{if('mediaSession' in navigator){navigator.mediaSession.metadata=new MediaMetadata({title:'Site Radio',artist:'Channel '+channel.toUpperCase(),album:'Listening'})}}catch(e){}
- sweepT=setInterval(()=>{const t=Date.now();let ch=false;for(const [id,p] of peers)if(t-p.last>20000){peers.delete(id);ch=true}if(ch)render();else render()},2000);
+ sweepT=setInterval(()=>{const t=Date.now();let ch=false;for(const [id,p] of peers)if(t-p.last>20000){privGone(id);peers.delete(id);ch=true}if(ch)render();else render()},2000);
  soundBtn();render();
 }
 let carrier=null;
@@ -2865,6 +2996,7 @@ function startCarrier(){ // an almost-silent hiss (about -70 dB) keeps the phone
 }
 function stopCarrier(){try{carrier&&carrier.stop()}catch(e){}carrier=null}
 function netStop(){
+ if(priv)endPrivate(true);
  stopCarrier();
  clearInterval(hbT);clearInterval(sweepT);
  const cs=clients;clients=[];
@@ -3061,6 +3193,16 @@ $('hdrChip').addEventListener('click',()=>goTab('invite'));
 $('joinAv').addEventListener('click',()=>goTab('me'));
 $('micChip').addEventListener('click',()=>$('micSw').click());
 {let t='radio';try{t=sessionStorage.getItem('wt-tab')||'radio'}catch(e){}if(!$('v-'+t))t='radio';goTab(t)}
+
+$('pvEnd').addEventListener('click',()=>{if(privOn())onRowTap(priv.id)});
+$('sheet').addEventListener('click',e=>{if(e.target===$('sheet')&&!(priv&&priv.st==='ringing'))closeSheet()});
+function alertUI(){const ok='Notification' in window;const st=ok?Notification.permission:'unsupported';
+ $('alertBtn').hidden=!ok||st!=='default';
+ if(st==='granted')$('alertTxt').textContent='Alerts are on. You\'ll get a notification when someone asks for a private chat while Site Radio is in the background.';
+ else if(st==='denied')$('alertTxt').textContent='Alerts are blocked for this site. To allow them, use the same steps as the microphone fix, but turn on Notifications.';
+ else if(!ok)$('alertTxt').textContent='This browser can\'t show alerts. You\'ll still hear the ring and see the request when the app is open.'}
+$('alertBtn').addEventListener('click',()=>{try{Notification.requestPermission().then(alertUI,alertUI)}catch(e){}});
+alertUI();
 
 buildPicker();
 render();
