@@ -127,7 +127,7 @@ body{padding:0;display:block}
 .chip{display:inline-flex;align-items:center;gap:7px;max-width:46vw;min-height:36px;padding:0 12px;border-radius:18px;border:1px solid #3a3d40;background:#202225;color:var(--ink);font:600 13px/1 "Chakra Petch",Inter,sans-serif;cursor:pointer}
 .chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .dot{flex:none;width:9px;height:9px;border-radius:50%;background:#5a5d61}.dot.on{background:#3bd15a;box-shadow:0 0 8px #3bd15a}.dot.wait{background:#ffa600}
-.btn.inst{min-height:36px;padding:0 12px;font-size:14px;border-radius:18px}
+.btn.inst{width:38px;min-width:38px;height:38px;min-height:38px;padding:0;border-radius:50%;flex:none}.btn.inst svg{width:20px;height:20px;fill:none;stroke:var(--char);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 main{max-width:520px;margin:0 auto;padding:14px max(14px,env(safe-area-inset-left)) calc(96px + env(safe-area-inset-bottom))}
 main>.card.warn{margin:0 0 14px}
 .view>.card{margin:14px 0 0}.view>.card:first-child{margin-top:0}
@@ -178,13 +178,23 @@ body.private .lcd{background:#ddd2ff;color:#2a1b57}
 .shbtns{display:grid;gap:10px;margin-top:16px}.shbtns .btn{width:100%;margin:0}
 @keyframes up{from{transform:translateY(30px);opacity:0}to{transform:none;opacity:1}}
 @media(prefers-reduced-motion:reduce){.sheet{animation:none}}
+
+.whoson{margin-top:14px;background:var(--char2);border-radius:16px;padding:12px 12px 10px}
+.whead{display:flex;align-items:center;justify-content:space-between;margin:0 2px 8px}.whead b{font-size:15px}
+.lnk{border:0;background:none;color:var(--body);font:600 14px Inter,sans-serif;cursor:pointer;min-height:36px;padding:0 4px}
+.wrow{display:flex;gap:6px;overflow-x:auto;scroll-snap-type:x proximity;padding-bottom:2px}
+.wp{flex:none;width:72px;display:flex;flex-direction:column;align-items:center;gap:4px;border:0;background:none;color:var(--ink);cursor:pointer;scroll-snap-align:start;padding:4px 0;border-radius:12px}
+.wp:focus-visible{outline:3px solid #fff}
+.wav{width:52px;height:52px}.wav svg{width:100%;height:100%;display:block}
+.wn{font-size:12px;line-height:1.2;max-width:70px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--mute)}
+.alone{display:flex;flex-direction:column;gap:10px;margin-top:8px}.alone span{font-size:14px;color:var(--mute)}.alone .btn{width:100%;margin:0}
 </style>
 </head>
 <body>
 <header class="appbar">
  <div class="brand"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="31" fill="#FF2E93"/><g stroke="#120F1A" stroke-width="2.2" stroke-linejoin="round"><rect x="37" y="7" width="5" height="15" rx="2.5" fill="#3a3e42"/><circle cx="39.5" cy="7.5" r="3.5" fill="#00E5FF"/><rect x="17" y="15" width="31" height="40" rx="9" fill="#FFD600"/><rect x="21" y="20" width="23" height="15" rx="4" fill="#B9F08C"/><circle cx="27" cy="27" r="4.3" fill="#fff"/><circle cx="37.5" cy="27.5" r="3" fill="#fff"/></g><circle cx="27.8" cy="27.6" r="1.8" fill="#120F1A"/><circle cx="38" cy="28.2" r="1.2" fill="#120F1A"/><path d="M28.5 31.5 Q32.5 34 36 31.5" fill="none" stroke="#120F1A" stroke-width="1.6" stroke-linecap="round"/><circle cx="32.5" cy="45" r="6" fill="#E5352B" stroke="#120F1A" stroke-width="2.2"/></svg><span class="wm">Dee<i>Doo</i></span></div>
  <button class="chip" id="hdrChip" aria-label="Channel and invite"><i class="dot" id="hdrDot"></i><span id="hdrCh">Not on a channel</span></button>
- <button class="btn inst" id="installBtn" hidden>Install</button>
+ <button class="btn inst" id="installBtn" hidden aria-label="Install app" title="Install app"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 20h14"/></svg></button>
 </header>
 
 <main id="main">
@@ -239,6 +249,12 @@ body.private .lcd{background:#ddd2ff;color:#2a1b57}
   <div class="quick whenOn">
    <button class="qbtn" id="micChip"><span class="qi" id="micDot"></span><span><b id="micLbl">Mic off</b><small id="micSub">Tap to turn on</small></span></button>
    <div class="qbtn olrow"><span><b>Open line</b><small>Hands-free, always live</small></span><button class="sw" id="olSw" role="switch" aria-checked="false" aria-label="Open line"><span></span></button></div>
+  </div>
+
+  <div class="whoson whenOn">
+   <div class="whead"><b>Who's on</b><button class="lnk" data-go="crew">See all</button></div>
+   <div class="wrow" id="whoRow"></div>
+   <div class="alone" id="alone" hidden><span>You're the only one here. Invite your crew to join.</span><button class="btn go" data-go="invite">Invite people</button></div>
   </div>
 
   <section class="card" id="joinCard">
@@ -2701,10 +2717,21 @@ let openLine=false;
 
 const rows=new Map();let myLoud=0,stageKey='';
 function speaking(p,now){return p.talk||now-(p.lastLoud||0)<450}
+let whoSig='';
+function whoStrip(){ // rebuilt only when the people or their characters change, so animations keep running
+ if(!peer){whoSig='';return}
+ const list=[['me','You',myAv],...[...peers].map(([id,p])=>[id,p.name||'Someone',p.av||''])];
+ const sig=list.map(x=>x.join('|')).join(';');$('alone').hidden=peers.size>0;
+ if(sig===whoSig)return;whoSig=sig;const row=$('whoRow');row.textContent='';
+ for(const [k,n,av] of list){const b=document.createElement('button');b.className='wp';b.dataset.key=k;b.setAttribute('aria-label',k==='me'?'You':'Talk privately with '+n);
+  const a=document.createElement('span');a.className='wav';a.innerHTML=avSVG(av,'');const t=document.createElement('span');t.className='wn';t.textContent=n;b.append(a,t);
+  b.addEventListener('click',()=>{if(k==='me')goTab('me');else onRowTap(k)});row.append(b)}
+}
 function animTick(){ // flips talk/idle classes only, so running animations keep going smoothly
  const now=Date.now(),meLive=talking||(openLine&&!!stream&&!!peer),meTalk=talking||(meLive&&now-myLoud<350);
  const r=rows.get('me');if(r&&r.ra.firstChild)r.ra.firstChild.classList.toggle('talk',meTalk);
  let who=null;for(const [id,p] of peers){const t=speaking(p,now)&&(!privOn()||id===priv.id);const rr=rows.get(id);if(rr&&rr.ra.firstChild)rr.ra.firstChild.classList.toggle('talk',t);if(t&&!who)who=p}
+ for(const b of document.querySelectorAll('#whoRow .wp')){const sv=b.querySelector('svg');if(!sv)continue;const k=b.dataset.key,p=peers.get(k);sv.classList.toggle('talk',k==='me'?meTalk:!!(p&&speaking(p,now)&&(!privOn()||k===priv.id)))}
  const showMe=meTalk||!who,av=showMe?myAv:(who.av||''),key=av+(showMe?':me':':'+(who.name||''));
  const st=$('stage');if(key!==stageKey){st.innerHTML=avSVG(av,'big');stageKey=key}
  if(st.firstChild){st.firstChild.classList.toggle('talk',showMe?meTalk:true);st.firstChild.classList.toggle('idle',showMe&&!meTalk)}
@@ -2719,7 +2746,7 @@ function buildPicker(){
 }
 function rxNames(now){return [...peers.entries()].filter(([id,p])=>(!privOn()||id===priv.id)&&(p.talk||now-(p.lastLoud||0)<500)).map(([,p])=>p.name||'Someone')}
 function render(){
- document.body.classList.toggle('joined',!!peer);document.body.classList.toggle('private',privOn());
+ document.body.classList.toggle('joined',!!peer);whoStrip();document.body.classList.toggle('private',privOn());
  if(privOn()){$('pvBar').hidden=false;$('pvTitle').textContent='Private with '+pname(priv.id);$('pvAv').innerHTML=avSVG(pav(priv.id),'sm')}else $('pvBar').hidden=true;
  {const lk=clients.filter(c=>c.connected).length;$('hdrCh').textContent=peer?'CH '+channel.toUpperCase():'Not on a channel';$('hdrDot').className='dot'+(peer?(lk?' on':' wait'):'');
   const n=peers.size;$('crewBadge').hidden=!peer||!n;$('crewBadge').textContent=n;
@@ -2748,7 +2775,7 @@ function render(){
  let w=$('waitLi');if(peer&&!peers.size){if(!w){w=document.createElement('li');w.id='waitLi';w.className='note';w.textContent='Waiting for others to join this channel…'}ul.append(w)}else if(w)w.remove();
  animTick();
  const b=$('ptt');b.classList.toggle('on',talking);
- $('pttHint').textContent=!peer?'Join a channel first':!stream?'Listening only. Tap to turn on your mic':talking?'Release to stop':openLine?'Open line: you\'re live. Just talk':rx.length?'Channel busy – wait':'Hold to talk';
+ $('pttHint').textContent=!peer?'Join a channel first':!stream?'Tap to turn on mic':talking?'Release to stop':openLine?'Open line: you\'re live. Just talk':rx.length?'Channel busy – wait':'Hold to talk';
  b.classList.toggle('listen',!!peer&&!stream);b.classList.toggle('voxtx',live&&!talking);
  $('olSw').setAttribute('aria-checked',openLine?'true':'false');
 }
