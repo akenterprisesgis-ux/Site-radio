@@ -1,7 +1,7 @@
 {
-  "name": "Site Radio",
-  "short_name": "Site Radio",
-  "description": "Push-to-talk walkie-talkie for your crew. Scan a code to join a channel.",
+  "name": "DeeDoo",
+  "short_name": "DeeDoo",
+  "description": "Push-to-talk voice channels with your crew. Scan a code to join.",
   "id": "./",
   "start_url": "./",
   "scope": "./",
