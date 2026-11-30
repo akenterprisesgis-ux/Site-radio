@@ -12,6 +12,8 @@
 <meta name="apple-mobile-web-app-title" content="DeeDoo">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <title>DeeDoo</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=VT323&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 /*
 VOICE: rugged site gear, clear and quick to use one-handed
@@ -188,6 +190,50 @@ body.private .lcd{background:#ddd2ff;color:#2a1b57}
 .wav{width:52px;height:52px}.wav svg{width:100%;height:100%;display:block}
 .wn{font-size:12px;line-height:1.2;max-width:70px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--mute)}
 .alone{display:flex;flex-direction:column;gap:10px;margin-top:8px}.alone span{font-size:14px;color:var(--mute)}.alone .btn{width:100%;margin:0}
+
+/* ---------- radio hardware look ---------- */
+.device{position:relative;padding:12px 14px 16px;background:
+ radial-gradient(120% 60% at 30% 0%,#ffe066 0%,transparent 60%),
+ repeating-linear-gradient(135deg,#0000 0 6px,#00000008 6px 7px),
+ linear-gradient(170deg,#ffd633,var(--body) 45%,#d9a800)}
+.dtop{display:flex;align-items:center;gap:10px;margin:0 2px 10px}
+.screw{flex:none;width:12px;height:12px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff9,#8a7400 70%);box-shadow:inset 0 0 0 1px #0003;position:relative}
+.screw::after{content:"";position:absolute;left:2px;right:2px;top:5px;height:2px;background:#5a4b00;border-radius:1px;transform:rotate(35deg)}
+.screw.bl,.screw.br{position:absolute;bottom:10px}.screw.bl{left:12px}.screw.br{right:12px}
+.plate{font:700 15px/1 "Chakra Petch",sans-serif;letter-spacing:.06em;color:#3b3000;background:#0000000f;padding:5px 9px;border-radius:7px;box-shadow:inset 0 1px 2px #0002}
+.plate b{color:#c2185b}
+.leds{margin-left:auto;display:flex;gap:7px}
+.leds i{width:9px;height:9px;border-radius:50%;background:#6b5a00;box-shadow:inset 0 1px 2px #0006}
+.leds i.g{background:#3bd15a;box-shadow:0 0 8px #3bd15a}.leds i.a{background:#ffa600;box-shadow:0 0 8px #ffa600}.leds i.r{background:#ff3b30;box-shadow:0 0 10px #ff3b30}
+.lcd{position:relative;overflow:hidden;border-radius:14px;padding:10px 12px;border:3px solid #2a2d30;
+ background:radial-gradient(130% 120% at 30% 20%,#d4f0a8,#a8d27a 70%,#94c068);box-shadow:inset 0 3px 10px #0005,0 1px 0 #fff6;font-family:"VT323","Chakra Petch",monospace}
+.lcd::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,#0000 0 2px,#1f331108 2px 3px)}
+.lcd .ch{font:400 clamp(26px,8.4vw,34px)/1 "VT323",monospace;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lcd .st span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lcd .st span:last-child{flex:none;white-space:nowrap}
+.lcd .st{font:400 22px/1.1 "VT323",monospace;margin-top:2px}
+.lcdbar{display:flex;align-items:center;justify-content:space-between;font:400 17px/1 "VT323",monospace;opacity:.85;margin-bottom:3px}
+.sig{display:inline-flex;align-items:flex-end;gap:2px;height:12px}.sig i{width:4px;background:#1f331133;border-radius:1px}
+.sig i:nth-child(1){height:4px}.sig i:nth-child(2){height:7px}.sig i:nth-child(3){height:10px}.sig i:nth-child(4){height:12px}.sig i.on{background:var(--lcd-ink)}
+.stage{width:80px;height:80px;filter:drop-shadow(0 2px 0 #1f331133)}
+.grill{height:26px;margin:14px 18px 0;border-radius:13px;background:radial-gradient(circle,#2a2d30 2.2px,#0000 2.6px) 0 0/11px 11px,#0000000d;box-shadow:inset 0 2px 4px #0003}
+.pttwrap{padding:16px 0 20px}
+.bezel{padding:10px;border-radius:50%;background:linear-gradient(150deg,#4a4e53,#16181a 60%);box-shadow:0 8px 18px #0006,inset 0 1px 0 #ffffff30;position:relative}
+.bezel::before{content:"";position:absolute;inset:3px;pointer-events:none;border-radius:50%;border:3px solid #ffffff12;transition:border-color .2s,box-shadow .2s}
+.bezel.ready::before{border-color:#3bd15a;box-shadow:0 0 14px #3bd15a88}
+.bezel.tx::before{border-color:#ff3b30;box-shadow:0 0 18px #ff3b30aa}
+.bezel.rx::before{border-color:#ffa600;box-shadow:0 0 14px #ffa60088}
+.ptt{width:min(220px,56vw);margin:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+ background:repeating-radial-gradient(circle at 50% 50%,#0000 0 9px,#ffffff06 9px 10px),radial-gradient(circle at 38% 30%,#41464b,#1e2023 72%);
+ box-shadow:0 8px 0 #0b0c0d,inset 0 2px 0 #ffffff1f,inset 0 -6px 12px #0006}
+.ptt .pl{font:700 21px/1 "Chakra Petch",sans-serif;letter-spacing:.04em}
+.ptt small{margin-top:2px}
+.micico{width:34px;height:34px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;opacity:.85}
+.ptt.on,.ptt.voxtx{background:repeating-radial-gradient(circle at 50% 50%,#0000 0 9px,#ffffff10 9px 10px),radial-gradient(circle at 38% 30%,#ff6a5e,#d82a20 72%)}
+.ptt.on{transform:translateY(7px);box-shadow:0 1px 0 #7a1510,inset 0 2px 0 #ffffff30}
+body.private .device{background:radial-gradient(120% 60% at 30% 0%,#d6c8ff,transparent 60%),repeating-linear-gradient(135deg,#0000 0 6px,#00000008 6px 7px),linear-gradient(170deg,#b49bff,#8b6cff 45%,#6a4ee0)}
+body.private .lcd{background:radial-gradient(130% 120% at 30% 20%,#efe8ff,#d6c8ff 70%,#c4b2ff)}
+body.private .plate{color:#2a1b57}
+@media(prefers-reduced-motion:reduce){.bezel::before{transition:none}}
 </style>
 </head>
 <body>
@@ -233,14 +279,20 @@ body.private .lcd{background:#ddd2ff;color:#2a1b57}
  <!-- RADIO -->
  <section class="view" id="v-radio">
   <div class="device">
+   <div class="dtop" aria-hidden="true"><i class="screw"></i><span class="plate">Dee<b>Doo</b></span><span class="leds"><i id="ledNet"></i><i id="ledTx"></i></span><i class="screw"></i></div>
    <div class="lcd" aria-live="polite">
     <div class="stage" id="stage"></div>
-    <div class="lcdt"><div class="ch" id="lcdCh">CH --</div>
-    <div class="st"><span id="lcdSt">Standby</span><span id="lcdN"></span></div></div>
+    <div class="lcdt">
+     <div class="lcdbar" aria-hidden="true"><span class="sig" id="lcdSig"><i></i><i></i><i></i><i></i></span><span id="lcdMic">MIC OFF</span></div>
+     <div class="ch" id="lcdCh">CH --</div>
+     <div class="st"><span id="lcdSt">Standby</span><span id="lcdN"></span></div>
+    </div>
    </div>
+   <div class="grill whenOn" aria-hidden="true"></div>
    <div class="whenOn pttwrap">
-    <button class="ptt" id="ptt" disabled>PUSH TO TALK<small id="pttHint">Join a channel first</small></button>
+    <div class="bezel" id="bezel"><button class="ptt" id="ptt" disabled><svg class="micico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg><span class="pl">PUSH TO TALK</span><small id="pttHint">Join a channel first</small></button></div>
    </div>
+   <i class="screw bl" aria-hidden="true"></i><i class="screw br" aria-hidden="true"></i>
   </div>
 
   <div class="pvbar whenOn" id="pvBar" hidden><span class="pvav" id="pvAv"></span><div><b id="pvTitle">Private chat</b><small>Only you two can hear this. The channel is muted.</small></div><button class="btn" id="pvEnd">End</button></div>
@@ -2746,7 +2798,13 @@ function buildPicker(){
 }
 function rxNames(now){return [...peers.entries()].filter(([id,p])=>(!privOn()||id===priv.id)&&(p.talk||now-(p.lastLoud||0)<500)).map(([,p])=>p.name||'Someone')}
 function render(){
- document.body.classList.toggle('joined',!!peer);whoStrip();document.body.classList.toggle('private',privOn());
+ document.body.classList.toggle('joined',!!peer);whoStrip();
+ {const lk=clients.filter(c=>c.connected).length,bars=!peer?0:lk>=3?4:lk===2?3:lk===1?2:0;
+  [...$('lcdSig').children].forEach((b,i)=>b.classList.toggle('on',i<bars));
+  const now=Date.now(),txLive=talking||(openLine&&!!stream&&!!peer),rxOn=rxNames(now).length>0;
+  $('lcdMic').textContent=!stream?'MIC OFF':txLive?'● LIVE':'MIC ON';
+  $('ledNet').className=peer?(lk?'g':'a'):'';$('ledTx').className=txLive?'r':rxOn?'a':'';
+  const bz=$('bezel');bz.className='bezel '+(!peer?'':txLive?'tx':rxOn?'rx':stream?'ready':'idle');}document.body.classList.toggle('private',privOn());
  if(privOn()){$('pvBar').hidden=false;$('pvTitle').textContent='Private with '+pname(priv.id);$('pvAv').innerHTML=avSVG(pav(priv.id),'sm')}else $('pvBar').hidden=true;
  {const lk=clients.filter(c=>c.connected).length;$('hdrCh').textContent=peer?'CH '+channel.toUpperCase():'Not on a channel';$('hdrDot').className='dot'+(peer?(lk?' on':' wait'):'');
   const n=peers.size;$('crewBadge').hidden=!peer||!n;$('crewBadge').textContent=n;
