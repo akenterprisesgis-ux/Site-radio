@@ -301,6 +301,41 @@ body.private .vbar{background:#3b2a6b;border-color:#8b6cff}
 .durs button[aria-checked=true]{background:#ff2e93;border-color:#ff2e93;color:#fff}
 #subCreate{text-align:left}#subCreate h2{text-align:left}
 @media(prefers-reduced-motion:reduce){.sbar,.tbar i{transition:none}}
+
+/* ---------- neat one-screen live layout ---------- */
+body.joined #v-radio:not([hidden]){display:flex;flex-direction:column;gap:8px;height:calc(100dvh - 62px - 82px - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 20px);min-height:520px}
+body.joined #v-radio>*{flex:none;margin-top:0}
+body.joined #v-radio>.chatbox{flex:1;min-height:200px;display:flex;flex-direction:column}
+body.joined #v-radio .feed{flex:1;height:auto;min-height:0}
+body.joined main{padding-top:10px;padding-bottom:calc(86px + env(safe-area-inset-bottom))}
+.vbar{padding:8px 10px;gap:10px;border-radius:16px}
+.vbar .stage{width:46px;height:46px}
+.vch{font-size:15px}.vst{font-size:13.5px}
+.vbar .bezel{padding:4px}.vbar .ptt{width:60px;height:60px;box-shadow:0 4px 0 #0b0c0d,inset 0 2px 0 #ffffff1f}.vbar .ptt .micico{width:26px;height:26px}
+.ctrls{display:grid;grid-template-columns:1fr 1fr;gap:8px}.ctrls>*{height:44px;min-height:44px;box-sizing:border-box}
+.chip2{display:flex;align-items:center;gap:9px;min-height:44px;padding:0 12px;border-radius:12px;border:1px solid #34373b;background:var(--char2);color:var(--ink);font:600 14px Inter,sans-serif;cursor:pointer;text-align:left}
+.chip2 b{font-weight:600}
+.chip2.ol{justify-content:space-between;cursor:default}
+.sw.sm{width:50px;height:30px;border-radius:15px}.sw.sm span{width:24px;height:24px;top:3px;left:3px}.sw.sm[aria-checked=true] span{left:23px}
+.qi{width:11px;height:11px}
+.crewrow{display:flex;align-items:center;gap:6px;min-height:44px}
+.crewrow .wrow{flex:1;min-width:0;gap:4px;padding:0;align-items:center}
+.crewrow .wp{width:38px;padding:0;gap:0}.crewrow .wav{width:36px;height:36px}.crewrow .wn{display:none}
+.invc{flex:none;width:36px;height:36px;border-radius:50%;border:1px dashed #5a5d61;background:none;color:var(--body);cursor:pointer;display:grid;place-items:center}
+.invc svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
+.crewrow .lnk{flex:none;min-height:36px}
+#alone{display:none!important}
+.pins{gap:6px;margin-top:0}
+.pins .sub{padding:7px 10px;border-radius:12px;gap:9px}
+.pins .sav{width:28px;height:28px}
+.pins .stx b{font-size:14px;-webkit-line-clamp:1}
+.pins .stx small{display:none}
+.pins .timer{font-size:13px;padding:5px 8px}
+.pins .pinnew{min-height:40px;font-size:13px}
+.chatbox{margin-top:0}
+.chead{padding:8px 12px;font-size:14px}
+.composer{padding:6px 8px}
+#pvBar,#soundBtn{margin-top:0}
 </style>
 </head>
 <body>
@@ -354,15 +389,16 @@ body.private .vbar{background:#3b2a6b;border-color:#8b6cff}
    <div class="pvbar whenOn" id="pvBar" hidden><span class="pvav" id="pvAv"></span><div><b id="pvTitle">Private chat</b><small>Only you two can hear this. The channel is muted.</small></div><button class="btn" id="pvEnd">End</button></div>
    <button class="btn go whenOn" id="soundBtn" hidden>Tap to turn on sound</button>
 
-   <div class="quick whenOn">
-    <button class="qbtn" id="micChip"><span class="qi" id="micDot"></span><span><b id="micLbl">Mic off</b><small id="micSub">Tap to turn on</small></span></button>
-    <div class="qbtn olrow"><span><b>Open line</b><small>Hands-free, always live</small></span><button class="sw" id="olSw" role="switch" aria-checked="false" aria-label="Open line"><span></span></button></div>
+   <div class="ctrls whenOn">
+    <button class="chip2" id="micChip"><span class="qi" id="micDot"></span><b id="micLbl">Mic off</b><small id="micSub" hidden></small></button>
+    <div class="chip2 ol"><span>Open line</span><button class="sw sm" id="olSw" role="switch" aria-checked="false" aria-label="Open line"><span></span></button></div>
    </div>
 
-   <div class="whoson whenOn">
-    <div class="whead"><b>Who's on</b><button class="lnk" data-go="crew">See all</button></div>
+   <div class="crewrow whenOn">
     <div class="wrow" id="whoRow"></div>
-    <div class="alone" id="alone" hidden><span>You're the only one here. Invite your crew to join.</span><button class="btn go" data-go="invite">Invite people</button></div>
+    <button class="invc" data-go="invite" aria-label="Invite people" title="Invite people"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+    <button class="lnk" data-go="crew">Crew</button>
+    <div id="alone" hidden></div>
    </div>
 
    <div class="pins whenOn" id="pins"></div>
