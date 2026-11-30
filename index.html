@@ -126,6 +126,7 @@ body{padding:0;display:block}
 .brand{display:flex;align-items:center;gap:8px;font:700 19px/1 "Chakra Petch",Inter,sans-serif;letter-spacing:.02em;margin-right:auto;white-space:nowrap}
 .brand svg{width:34px;height:34px}
 .wm{font:700 22px/1 "Chakra Petch",Inter,sans-serif;letter-spacing:.01em}.wm i{font-style:normal;color:#FF2E93}
+#hdrCh{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .chip{display:inline-flex;align-items:center;gap:7px;max-width:46vw;min-height:36px;padding:0 12px;border-radius:18px;border:1px solid #3a3d40;background:#202225;color:var(--ink);font:600 13px/1 "Chakra Petch",Inter,sans-serif;cursor:pointer}
 .chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .dot{flex:none;width:9px;height:9px;border-radius:50%;background:#5a5d61}.dot.on{background:#3bd15a;box-shadow:0 0 8px #3bd15a}.dot.wait{background:#ffa600}
@@ -162,6 +163,26 @@ main>.card.warn{margin:0 0 14px}
 .badge{position:absolute;top:2px;left:calc(50% + 6px);min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--red);color:#fff;font:700 11px/18px Inter,sans-serif}
 body:not(.joined) .whenOn{display:none!important}body.joined .whenOff{display:none!important}
 body.joined #joinCard{display:none}
+.prow{display:flex;gap:8px}.prow input{flex:1}.prow .btn.go{width:auto;margin:0;min-height:48px;padding:0 22px}
+body.joined #campCard{display:none}
+.camphead{display:flex;align-items:center;justify-content:space-between;gap:10px}.camphead h2{margin:0}
+.onall{display:inline-flex;align-items:center;gap:6px;font:600 13px/1 Inter,sans-serif;color:var(--mute);white-space:nowrap}
+.onall i,.cpill i{width:8px;height:8px;border-radius:50%;background:#5a5d61;flex:none}
+.onall.live{color:#3bd15a}.onall.live i,.cpill.live i{background:#3bd15a;box-shadow:0 0 8px #3bd15a}
+#campQ{margin-top:12px}
+.areas{display:flex;gap:8px;overflow-x:auto;margin:10px -16px 0;padding:0 16px 2px;scrollbar-width:none}.areas::-webkit-scrollbar{display:none}
+.areas button{flex:none;min-height:36px;padding:0 14px;border-radius:18px;border:1px solid #44484c;background:none;color:var(--ink);font:600 13px Inter,sans-serif;cursor:pointer}
+.areas button[aria-pressed=true]{background:var(--body);border-color:var(--body);color:var(--char)}
+.camps{list-style:none;margin:10px 0 0;padding:0}
+.camps li+li{border-top:1px solid #36393d}
+.camp{display:flex;align-items:center;gap:12px;width:100%;min-height:62px;padding:8px 2px;border:0;background:none;color:var(--ink);text-align:left;font:inherit;cursor:pointer}
+.camp:active{background:#ffffff0d}.camp:focus-visible{outline:3px solid #fff;outline-offset:-3px;border-radius:10px}
+.crank{flex:none;width:26px;font:600 13px Inter,sans-serif;color:var(--mute);text-align:right}
+.cinfo{flex:1;min-width:0}.cinfo b{display:block;font-weight:600;line-height:1.3}
+.cinfo small{display:block;font-size:12.5px;color:var(--mute);line-height:1.35}
+.cpill{flex:none;display:inline-flex;align-items:center;gap:6px;min-width:74px;justify-content:flex-end;font:600 13px Inter,sans-serif;color:var(--mute)}
+.cpill.live{color:#3bd15a}
+
 @media(min-width:700px){main{padding-top:22px}}
 
 .pvbar{display:flex;align-items:center;gap:12px;margin-top:14px;padding:12px 14px;border-radius:16px;background:#3b2a6b;border:1px solid #8b6cff}
@@ -413,16 +434,24 @@ body.joined main{padding-top:10px;padding-bottom:calc(86px + env(safe-area-inset
    <section class="card" id="joinCard">
     <div class="jhead">
      <button class="joinav" id="joinAv" aria-label="Change character"></button>
-     <div><h2>Join a channel</h2><p class="note tight">Chat, start topics and talk live. No mic needed to listen.</p></div>
+     <div><h2>Join a channel</h2><p class="note tight">Pick your camp, or make a private channel. No mic needed to listen.</p></div>
     </div>
-    <p class="note okc" id="fromLink" hidden>You scanned a code for channel <b></b>. Leave the name as it is so you join the same channel.</p>
-    <label for="ch">Channel name</label>
-    <input id="ch" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="32">
     <label for="nm">Your name</label>
     <input id="nm" autocomplete="nickname" maxlength="20" placeholder="e.g. Architect">
-    <button class="btn go" id="joinBtn">Join channel</button>
-    <p class="note">Anyone with the same channel name joins the same chat, so pick something hard to guess.</p>
+    <p class="note okc" id="fromLink" hidden>You scanned a code for channel <b></b>. Tap Join to get on it.</p>
+    <label for="ch">Private channel</label>
+    <div class="prow"><input id="ch" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="32"><button class="btn go" id="joinBtn">Join</button></div>
+    <p class="note">Only people with this exact name get in, so pick something hard to guess.</p>
     <p class="note err" id="joinErr" hidden></p>
+   </section>
+
+   <section class="card" id="campCard">
+    <div class="camphead"><h2>Camp channels</h2><span class="onall" id="onAll"><i></i><span>Checking…</span></span></div>
+    <p class="note tight">The 40 biggest Pilbara camps. Open to anyone, so keep it friendly.</p>
+    <input id="campQ" type="search" placeholder="Search camps" autocomplete="off" enterkeyhint="search">
+    <div class="areas" id="areas" role="group" aria-label="Filter by area"></div>
+    <ul class="camps" id="camps"></ul>
+    <p class="note" id="campNone" hidden>No camps match that search.</p>
    </section>
   </section>
 
@@ -2877,11 +2906,14 @@ if(!AVMAP[myAv])myAv=AVATARS[Math.floor(Math.random()*AVATARS.length)].id;
 
 const words=['kahu','tui','ruru','kea','weka','pipi','toroa','kiwi','moa','huia'];
 const clean=s=>String(s||'').toLowerCase().replace(/[^a-z0-9-]/g,'-').replace(/-+/g,'-').replace(/^-|-$/g,'').slice(0,32);
+const CAMPS=[["Mulla Mulla Village", "East Pilbara", 2543], ["Barrow Island", "Ashburton", 2404], ["Yandi", "East Pilbara", 2200], ["Red Dog / Gap Ridge Village", "Karratha", 2200], ["Packsaddle", "East Pilbara", 2159], ["Wheatstone Village", "Ashburton", 2100], ["Roy Hill", "East Pilbara", 2000], ["Cloudbreak Village", "East Pilbara", 1976], ["Japal Village", "East Pilbara", 1974], ["Karntama Camp", "East Pilbara", 1806], ["Yandicoogina Mine Camp", "East Pilbara", 1778], ["Solomon Kangi Camp", "Ashburton", 1776], ["Eramurra Village", "Karratha", 1750], ["Western Range Construction Village", "Ashburton", 1600], ["West Angelas", "East Pilbara", 1600], ["Searipple Village", "Karratha", 1546], ["Spinifex", "Ashburton", 1543], ["Camp 123", "Karratha", 1500], ["Hope Downs 4", "East Pilbara", 1472], ["Warrawandu Camp", "East Pilbara", 1460], ["West Pilbara Village", "Ashburton", 1440], ["Telfer Village", "East Pilbara", 1400], ["Gudai-Darri Village", "East Pilbara", 1250], ["Port Haven", "Port Hedland", 1200], ["Gateway Village", "Port Hedland", 1200], ["Eliwana Camp", "Ashburton", 1106], ["Hope Downs 1", "East Pilbara", 1064], ["Marandoo / Punurunha Village", "Ashburton", 1023], ["Kartajirri Village", "Ashburton", 1002], ["Rocklea Palms Village, Paraburdoo", "Ashburton", 944], ["Japukayinya JV Camp", "East Pilbara", 914], ["Dally Camp", "Ashburton", 900], ["Nammuldi Village", "Ashburton", 833], ["Jundunmunnah Village", "Ashburton", 701], ["Wodgina Minesite Village", "Port Hedland", 700], ["Carlindi Camp", "East Pilbara", 612], ["Brockman 2 Village", "Ashburton", 611], ["Bay Village (Woodside camp)", "Karratha", 604], ["Kalgans Rest Village, Newman", "East Pilbara", 599], ["Wintamarra (West Angelas)", "East Pilbara", 598]].map(([n,a,b])=>({n,a,b,s:clean(n)}));
+const CAMPMAP=Object.fromEntries(CAMPS.map(c=>[c.s,c]));
+const chLabel=ch=>CAMPMAP[ch]?CAMPMAP[ch].n:String(ch||'').toUpperCase();
 let qCh='';try{qCh=new URLSearchParams(location.search).get('ch')||''}catch(e){}
 let hCh='';try{hCh=decodeURIComponent(location.hash.slice(1))}catch(e){}
 const linkCh=clean(qCh||hCh);let savedCh='';try{savedCh=localStorage.getItem('wt-ch')||''}catch(e){}
 $('ch').value=linkCh||clean(savedCh)||words[Math.floor(Math.random()*words.length)]+'-'+Math.floor(100+Math.random()*900);
-if(linkCh){$('fromLink').hidden=false;$('fromLink').querySelector('b').textContent=linkCh.toUpperCase()}
+if(linkCh){$('fromLink').hidden=false;$('fromLink').querySelector('b').textContent=chLabel(linkCh)}
 try{$('nm').value=localStorage.getItem('wt-name')||''}catch(e){}
 
 let peer=null,stream=null,channel='',myName='',talking=false,leaving=false;
@@ -2937,11 +2969,11 @@ function render(){
  document.body.classList.toggle('joined',!!peer);whoStrip();
  {const now=Date.now(),txLive=talking||(openLine&&!!stream&&!!peer),rxOn=rxNames(now).length>0;$('bezel').className='bezel '+(!peer?'':txLive?'tx':rxOn?'rx':stream?'ready':'idle');}document.body.classList.toggle('private',privOn());
  if(privOn()){$('pvBar').hidden=false;$('pvTitle').textContent='Private with '+pname(priv.id);$('pvAv').innerHTML=avSVG(pav(priv.id),'sm')}else $('pvBar').hidden=true;
- {const lk=clients.filter(c=>c.connected).length;$('hdrCh').textContent=peer?'CH '+channel.toUpperCase():'Not on a channel';$('hdrDot').className='dot'+(peer?(lk?' on':' wait'):'');
+ {const lk=clients.filter(c=>c.connected).length;$('hdrCh').textContent=peer?(CAMPMAP[channel]?chLabel(channel):'CH '+chLabel(channel)):'Not on a channel';$('hdrDot').className='dot'+(peer?(lk?' on':' wait'):'');
   const n=peers.size;$('crewBadge').hidden=!peer||!n;$('crewBadge').textContent=n;
   const live=talking||(openLine&&!!stream&&!!peer);$('micDot').className='qi'+(live?' live':stream?' on':'');
   $('micLbl').textContent=!stream?'Mic off':live?'Mic live':'Mic on';$('micSub').textContent=!stream?'Tap to turn on':openLine?'Open line is on':'Tap to turn off';}
- $('lcdCh').textContent='CH '+(channel||'--').toUpperCase();
+ $('lcdCh').textContent=CAMPMAP[channel]?chLabel(channel):'CH '+(channel||'--').toUpperCase();
  const now=Date.now(),rx=rxNames(now);
  const links=clients.filter(c=>c.connected).length,live=talking||(openLine&&!!stream&&!!peer);
  $('lcdSt').textContent=talking?'TX  You are live':(live&&rx.length)?'OPEN  '+rx.join(', '):live?'TX  Open line':rx.length?'RX  '+rx.join(', '):!peer?'Standby':links?'Channel clear':'Connecting…';
@@ -3337,7 +3369,7 @@ async function start(){
  if(stream)startCapture();
  hbT=setInterval(()=>{hello();pickAudio()},4000);
  startCarrier();
- try{if('mediaSession' in navigator){navigator.mediaSession.metadata=new MediaMetadata({title:'DeeDoo',artist:'Channel '+channel.toUpperCase(),album:'Listening'})}}catch(e){}
+ try{if('mediaSession' in navigator){navigator.mediaSession.metadata=new MediaMetadata({title:'DeeDoo',artist:chLabel(channel),album:'Listening'})}}catch(e){}
  sweepT=setInterval(()=>{const t=Date.now();let ch=false;for(const [id,p] of peers)if(t-p.last>20000){privGone(id);peers.delete(id);ch=true}if(ch)render();else render()},2000);
  soundBtn();render();
 }
@@ -3364,7 +3396,7 @@ $('offline').hidden=online;
 function joinUrl(ch){return location.origin+location.pathname+'?ch='+encodeURIComponent(ch)+'#'+ch}
 function showQR(){
  const ch=clean($('ch').value)||'channel';
- $('qrTitle').textContent='Scan to join channel '+ch.toUpperCase();
+ $('qrTitle').textContent='Scan to join '+(CAMPMAP[ch]?chLabel(ch):'channel '+ch.toUpperCase());
  if(!online){$('qr').classList.add('dim');$('link').textContent='The QR code starts working once this page is online (see the yellow box above).';
   $('qr').innerHTML='';try{const q=qrcode(0,'M');q.addData('not-online-yet');q.make();$('qr').innerHTML=q.createSvgTag({cellSize:6,margin:2,scalable:true})}catch(e){}
   $('shareBtn').hidden=$('copyBtn').hidden=true;return}
@@ -3459,6 +3491,55 @@ try{navigator.permissions&&navigator.permissions.query({name:'microphone'}).then
  if(p.state==='denied'){if(framed){showHelp('framed')}else{setSw('off','Blocked');$('blocked').hidden=false}}
  p.onchange=()=>{if(p.state==='granted'&&!stream&&!$('blocked').hidden)micOn();if(p.state==='denied'&&!stream){setSw('off','Blocked');$('blocked').hidden=false}}}).catch(()=>{})}catch(e){}
 
+
+/* ---------- camp channels + lobby head-count ----------
+   People on a camp channel send a tiny "I'm on camp X" note to a shared lobby every 15 s.
+   Everyone watching the list counts the notes from the last 45 s. Private channels never announce. */
+const LOBBY='deedoo/v1/lobby';
+const esc=t=>String(t).replace(/[&<>"']/g,ch=>'&#'+ch.charCodeAt(0)+';');
+const lob={clients:[],seen:new Map(),lastAns:0,myLid:hex(crypto.getRandomValues(new Uint8Array(6))),area:'All',q:''};
+function lobPub(o){const m=JSON.stringify(o);for(const c of lob.clients)if(c.connected)try{c.publish(LOBBY,m,{qos:0})}catch(e){}}
+function lobAnnounce(){if(peer&&CAMPMAP[channel]){lob.lastAns=Date.now();lobPub({i:lob.myLid,c:channel})}}
+function lobLeave(){lobPub({i:lob.myLid,c:''});lob.seen.delete(lob.myLid);campsUI()}
+function lobStart(){
+ if(typeof mqtt==='undefined'||!online||lob.clients.length)return;
+ lob.clients=BROKERS.map(url=>{
+  const c=mqtt.connect(url,{clientId:'dl_'+hex(crypto.getRandomValues(new Uint8Array(6))),clean:true,keepalive:30,reconnectPeriod:5000,connectTimeout:8000,protocolVersion:4});
+  c.on('connect',()=>c.subscribe(LOBBY,{qos:0},()=>{c.publish(LOBBY,JSON.stringify({q:1}),{qos:0});lobAnnounce()}));
+  c.on('message',(_t,buf)=>{
+   let m;try{m=JSON.parse(new TextDecoder().decode(buf))}catch(e){return}
+   if(!m||typeof m!=='object')return;
+   if(m.q){if(Date.now()-lob.lastAns>1500)setTimeout(lobAnnounce,Math.random()*1500);return}
+   if(typeof m.i!=='string'||m.i.length>20)return;
+   if(m.c&&CAMPMAP[m.c])lob.seen.set(m.i,{c:m.c,t:Date.now()});else lob.seen.delete(m.i);
+   campsDirty()});
+  c.on('error',()=>{});return c});
+ setInterval(lobAnnounce,15000);
+ setInterval(campsUI,5000);
+}
+function campCounts(){
+ const now=Date.now(),n={};
+ for(const [i,v] of lob.seen){if(now-v.t>45000){lob.seen.delete(i);continue}n[v.c]=(n[v.c]||0)+1}
+ return n;
+}
+let campT=0;function campsDirty(){if(!campT)campT=setTimeout(()=>{campT=0;campsUI()},400)}
+const AREAS=['All','East Pilbara','Ashburton','Karratha','Port Hedland'];
+$('areas').innerHTML=AREAS.map(a=>'<button type="button" aria-pressed="'+(a==='All')+'">'+a+'</button>').join('');
+$('areas').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;lob.area=b.textContent;
+ for(const x of $('areas').children)x.setAttribute('aria-pressed',x===b);campsUI()});
+$('campQ').addEventListener('input',()=>{lob.q=$('campQ').value.trim().toLowerCase();campsUI()});
+function campsUI(){
+ const n=campCounts(),tot=Object.values(n).reduce((a,b)=>a+b,0),on=lob.clients.some(c=>c.connected);
+ const oa=$('onAll');oa.className='onall'+(tot?' live':'');
+ oa.lastChild.textContent=!online?'Offline':!on?'Checking…':tot?tot+' online':'Nobody on yet';
+ const list=CAMPS.map((c,i)=>({...c,r:i+1,o:n[c.s]||0})).sort((x,y)=>(y.o>0)-(x.o>0)||x.r-y.r)
+  .filter(c=>(lob.area==='All'||c.a===lob.area)&&(!lob.q||c.n.toLowerCase().includes(lob.q)||c.a.toLowerCase().includes(lob.q)));
+ $('campNone').hidden=list.length>0;
+ $('camps').innerHTML=list.map(c=>'<li><button class="camp" type="button" data-s="'+c.s+'"><span class="crank">'+c.r+'</span><span class="cinfo"><b>'+esc(c.n)+'</b><small>'+c.a+' · '+c.b.toLocaleString()+' beds</small></span><span class="cpill'+(c.o?' live':'')+'"><i></i>'+(c.o?c.o+' online':(on?'0 online':'–'))+'</span></button></li>').join('');
+}
+$('camps').addEventListener('click',e=>{const b=e.target.closest('.camp');if(!b)return;$('ch').value=b.dataset.s;$('joinBtn').click()});
+campsUI();lobStart();
+
 /* ---------- join / leave ---------- */
 $('joinBtn').addEventListener('click',async()=>{
  const err=$('joinErr');err.hidden=true;
@@ -3470,10 +3551,10 @@ $('joinBtn').addEventListener('click',async()=>{
  if(typeof mqtt==='undefined'){err.textContent='Radio engine failed to load. Refresh the page.';err.hidden=false;return}
  leaving=false;$('joinCard').hidden=true;$('onCard').hidden=false;$('ptt').disabled=false;
  renderFeed($('feed'),chat);$('cav').innerHTML=avSVG(myAv,'');$('chatIn').placeholder='Chat as '+myName+'…';topicsUI(true);
- showQR();start().catch(()=>{err.textContent='Couldn\'t start the radio. Refresh and try again.';err.hidden=false});render();goTab('radio');
+ showQR();start().then(lobAnnounce).catch(()=>{err.textContent='Couldn\'t start the radio. Refresh and try again.';err.hidden=false});render();goTab('radio');
 });
 function leave(){
- setTalk(false);openLine=false;leaving=true;netStop();
+ setTalk(false);openLine=false;leaving=true;lobLeave();netStop();
  $('joinCard').hidden=false;$('onCard').hidden=true;$('ptt').disabled=true;render();
 }
 $('leaveBtn').addEventListener('click',leave);
@@ -3514,7 +3595,7 @@ document.addEventListener('visibilitychange',()=>{
   soundBtn();render();
  }
 });
-window.addEventListener('pagehide',()=>{try{netStop()}catch(e){}});
+window.addEventListener('pagehide',()=>{try{lobLeave()}catch(e){}try{netStop()}catch(e){}});
 
 /* ---------- install as an app ---------- */
 const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
