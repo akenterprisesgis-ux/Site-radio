@@ -234,6 +234,73 @@ body.private .device{background:radial-gradient(120% 60% at 30% 0%,#d6c8ff,trans
 body.private .lcd{background:radial-gradient(130% 120% at 30% 20%,#efe8ff,#d6c8ff 70%,#c4b2ff)}
 body.private .plate{color:#2a1b57}
 @media(prefers-reduced-motion:reduce){.bezel::before{transition:none}}
+
+/* ---------- live layout: slim voice bar + livestream-style chat ---------- */
+.vbar{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:18px;background:var(--char2);border:1px solid #34373b}
+.vbar .stage{width:56px;height:56px;filter:none}
+.vtxt{flex:1;min-width:0}
+.vch{display:flex;align-items:baseline;gap:8px;font:700 16px/1.2 "Chakra Petch",Inter,sans-serif}
+.vch #lcdCh{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vn{flex:none;font:600 12px Inter,sans-serif;color:#5fd97a;background:#1f3a26;padding:2px 7px;border-radius:9px}
+.vst{font-size:14px;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vhint{display:block;font-size:12px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vbar .bezel{flex:none;padding:5px}
+.vbar .bezel::before{inset:1px;border-width:3px}
+.vbar .ptt{width:74px;height:74px;min-height:0;aspect-ratio:1;border-radius:50%;gap:0;padding:0;box-shadow:0 5px 0 #0b0c0d,inset 0 2px 0 #ffffff1f}
+.vbar .ptt .micico{width:30px;height:30px;opacity:1}
+.vbar .ptt.on{transform:translateY(4px);box-shadow:0 1px 0 #7a1510}
+.vbar .ptt.listen .micico{opacity:.55}
+body.private .vbar{background:#3b2a6b;border-color:#8b6cff}
+.quick{margin-top:10px}.qbtn{min-height:54px;padding:8px 12px}
+.whoson{margin-top:10px;padding:10px 10px 6px}.whead{margin-bottom:4px}
+.wp{width:60px}.wav{width:42px;height:42px}
+.pins{display:grid;gap:8px;margin-top:10px}
+.sub{position:relative;overflow:hidden;display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:10px 12px;border-radius:14px;border:1px solid #3a3d40;background:#202225;color:var(--ink);cursor:pointer;font:inherit}
+.sub.live{border-color:#ff2e9366;background:linear-gradient(90deg,#ff2e9314,#202225 60%)}
+.sav{flex:none;width:36px;height:36px}.sav svg{width:100%;height:100%;display:block}
+.stx{flex:1;min-width:0}.stx b{display:block;font-size:15px;line-height:1.3;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.stx small{display:block;font-size:12px;color:var(--mute);margin-top:2px}
+.timer{flex:none;font:700 14px/1 "Chakra Petch",Inter,sans-serif;font-variant-numeric:tabular-nums;color:#ff2e93;background:#ff2e931f;padding:6px 9px;border-radius:10px;white-space:nowrap}
+.sub:not(.live) .timer{color:var(--mute);background:#ffffff0d;font-weight:600}
+.sbar{position:absolute;left:0;bottom:0;height:3px;background:#ff2e93;transition:width 1s linear}
+.pinnew{width:100%;min-height:48px;border-radius:14px;border:1px dashed #4a4d50;background:none;color:var(--mute);font:600 14px Inter,sans-serif;cursor:pointer}
+.chatbox{margin-top:10px;border-radius:16px;background:#141517;border:1px solid #2c2f33;overflow:hidden;position:relative}
+.chead{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid #2c2f33;font-size:15px}
+.cdot{width:8px;height:8px;border-radius:50%;background:#ff3b30;box-shadow:0 0 8px #ff3b30}.muted{color:var(--mute);font-size:13px}
+.feed{height:min(46vh,440px);overflow-y:auto;padding:8px 6px;overscroll-behavior:contain}
+.msg{display:flex;gap:10px;align-items:flex-start;padding:5px 8px;border-radius:8px;font-size:14px;line-height:1.4}
+.msg:hover{background:#ffffff08}
+.mav{flex:none;width:24px;height:24px;margin-top:1px}.mav svg{width:100%;height:100%;display:block}
+.mb{min-width:0;overflow-wrap:anywhere}
+.mn{color:#9aa0a6;font-weight:500;margin-right:8px}
+.msg.me .mn{color:#1b1d1f;background:var(--body);padding:0 6px;border-radius:4px;font-weight:600}
+.mt{color:#e8eaed}
+.sys{text-align:center;font-size:12px;color:var(--mute);padding:6px 10px}
+.fempty{text-align:center;color:var(--mute);font-size:14px;padding:28px 12px}
+.newmsg{position:absolute;left:50%;bottom:66px;transform:translateX(-50%);border:0;border-radius:16px;padding:7px 14px;background:#3ea6ff;color:#0b1b2b;font:600 13px Inter,sans-serif;cursor:pointer;box-shadow:0 4px 12px #0007}
+.composer{display:flex;align-items:center;gap:8px;padding:8px 10px;border-top:1px solid #2c2f33;background:#18191b}
+.cav{flex:none;width:28px;height:28px}.cav svg{width:100%;height:100%;display:block}
+.composer input{flex:1;min-width:0;border:0;border-bottom:2px solid #3a3d40;border-radius:0;background:none;padding:9px 2px;font-size:16px}
+.composer input:focus{outline:none;border-bottom-color:var(--body)}
+.send{flex:none;width:40px;height:40px;border-radius:50%;border:0;background:none;cursor:pointer;color:var(--body)}
+.send svg{width:22px;height:22px;fill:currentColor}
+.ended{text-align:center;color:var(--mute);font-size:14px;padding:12px;margin:0;border-top:1px solid #2c2f33}
+.thead{display:flex;align-items:center;justify-content:space-between;gap:10px}.thead h2{margin:0;font:700 20px "Chakra Petch",Inter,sans-serif}
+.btn.sm{min-height:40px;padding:0 14px;font-size:14px;width:auto;margin:0}
+#liveSubs,#queueSubs{display:grid;gap:8px;margin-top:12px}
+.qh{font:600 15px Inter,sans-serif;color:var(--mute);margin:22px 0 0}
+.back{border:0;background:none;color:var(--body);font:600 15px Inter,sans-serif;padding:6px 0;min-height:40px;cursor:pointer}
+.subhead{display:flex;align-items:center;gap:12px;margin-top:4px}.subhead .sav{width:48px;height:48px}
+.subt{flex:1;min-width:0}.subt h2{margin:0;font:700 19px/1.25 "Chakra Petch",Inter,sans-serif;overflow-wrap:anywhere}.subt small{color:var(--mute);font-size:13px}
+.tbar{height:4px;border-radius:2px;background:#2c2f33;margin:12px 0 0;overflow:hidden}.tbar i{display:block;height:100%;background:#ff2e93;transition:width 1s linear}
+#v-sub .feed{height:min(52vh,520px)}
+#subCreate input{margin-top:12px}
+.lab{font-size:14px;color:var(--mute);margin:14px 0 8px;text-align:left}
+.durs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.durs button{min-height:44px;border-radius:12px;border:1px solid #3a3d40;background:#1b1d1f;color:var(--ink);font:600 14px Inter,sans-serif;cursor:pointer}
+.durs button[aria-checked=true]{background:#ff2e93;border-color:#ff2e93;color:#fff}
+#subCreate{text-align:left}#subCreate h2{text-align:left}
+@media(prefers-reduced-motion:reduce){.sbar,.tbar i{transition:none}}
 </style>
 </head>
 <body>
@@ -276,54 +343,77 @@ body.private .plate{color:#2a1b57}
   <button class="btn ghost" id="andClose">Got it</button>
  </section>
 
- <!-- RADIO -->
- <section class="view" id="v-radio">
-  <div class="device">
-   <div class="dtop" aria-hidden="true"><i class="screw"></i><span class="plate">Dee<b>Doo</b></span><span class="leds"><i id="ledNet"></i><i id="ledTx"></i></span><i class="screw"></i></div>
-   <div class="lcd" aria-live="polite">
+  <!-- LIVE -->
+  <section class="view" id="v-radio">
+   <div class="vbar whenOn" id="vbar">
     <div class="stage" id="stage"></div>
-    <div class="lcdt">
-     <div class="lcdbar" aria-hidden="true"><span class="sig" id="lcdSig"><i></i><i></i><i></i><i></i></span><span id="lcdMic">MIC OFF</span></div>
-     <div class="ch" id="lcdCh">CH --</div>
-     <div class="st"><span id="lcdSt">Standby</span><span id="lcdN"></span></div>
+    <div class="vtxt" aria-live="polite"><div class="vch"><span id="lcdCh">CH --</span><span class="vn" id="lcdN"></span></div><div class="vst" id="lcdSt">Standby</div><small class="vhint" id="pttHint">Join a channel first</small></div>
+    <div class="bezel" id="bezel"><button class="ptt" id="ptt" disabled aria-label="Push to talk"><svg class="micico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg></button></div>
+   </div>
+
+   <div class="pvbar whenOn" id="pvBar" hidden><span class="pvav" id="pvAv"></span><div><b id="pvTitle">Private chat</b><small>Only you two can hear this. The channel is muted.</small></div><button class="btn" id="pvEnd">End</button></div>
+   <button class="btn go whenOn" id="soundBtn" hidden>Tap to turn on sound</button>
+
+   <div class="quick whenOn">
+    <button class="qbtn" id="micChip"><span class="qi" id="micDot"></span><span><b id="micLbl">Mic off</b><small id="micSub">Tap to turn on</small></span></button>
+    <div class="qbtn olrow"><span><b>Open line</b><small>Hands-free, always live</small></span><button class="sw" id="olSw" role="switch" aria-checked="false" aria-label="Open line"><span></span></button></div>
+   </div>
+
+   <div class="whoson whenOn">
+    <div class="whead"><b>Who's on</b><button class="lnk" data-go="crew">See all</button></div>
+    <div class="wrow" id="whoRow"></div>
+    <div class="alone" id="alone" hidden><span>You're the only one here. Invite your crew to join.</span><button class="btn go" data-go="invite">Invite people</button></div>
+   </div>
+
+   <div class="pins whenOn" id="pins"></div>
+
+   <section class="chatbox whenOn">
+    <div class="chead"><b>Live chat</b><span class="cdot"></span></div>
+    <div class="feed" id="feed"></div>
+    <button class="newmsg" id="newMsg" hidden>New messages ↓</button>
+    <form class="composer" id="chatForm" autocomplete="off"><span class="cav" id="cav"></span><input id="chatIn" maxlength="200" placeholder="Say something…" enterkeyhint="send"><button class="send" aria-label="Send"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l16-8-6 16-2.5-6.5z"/></svg></button></form>
+   </section>
+
+   <section class="card" id="joinCard">
+    <div class="jhead">
+     <button class="joinav" id="joinAv" aria-label="Change character"></button>
+     <div><h2>Join a channel</h2><p class="note tight">Chat, start topics and talk live. No mic needed to listen.</p></div>
     </div>
-   </div>
-   <div class="grill whenOn" aria-hidden="true"></div>
-   <div class="whenOn pttwrap">
-    <div class="bezel" id="bezel"><button class="ptt" id="ptt" disabled><svg class="micico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg><span class="pl">PUSH TO TALK</span><small id="pttHint">Join a channel first</small></button></div>
-   </div>
-   <i class="screw bl" aria-hidden="true"></i><i class="screw br" aria-hidden="true"></i>
-  </div>
-
-  <div class="pvbar whenOn" id="pvBar" hidden><span class="pvav" id="pvAv"></span><div><b id="pvTitle">Private chat</b><small>Only you two can hear this. The channel is muted.</small></div><button class="btn" id="pvEnd">End</button></div>
-  <button class="btn go whenOn" id="soundBtn" hidden>Tap to turn on sound</button>
-
-  <div class="quick whenOn">
-   <button class="qbtn" id="micChip"><span class="qi" id="micDot"></span><span><b id="micLbl">Mic off</b><small id="micSub">Tap to turn on</small></span></button>
-   <div class="qbtn olrow"><span><b>Open line</b><small>Hands-free, always live</small></span><button class="sw" id="olSw" role="switch" aria-checked="false" aria-label="Open line"><span></span></button></div>
-  </div>
-
-  <div class="whoson whenOn">
-   <div class="whead"><b>Who's on</b><button class="lnk" data-go="crew">See all</button></div>
-   <div class="wrow" id="whoRow"></div>
-   <div class="alone" id="alone" hidden><span>You're the only one here. Invite your crew to join.</span><button class="btn go" data-go="invite">Invite people</button></div>
-  </div>
-
-  <section class="card" id="joinCard">
-   <div class="jhead">
-    <button class="joinav" id="joinAv" aria-label="Change character"></button>
-    <div><h2>Join a channel</h2><p class="note tight">No mic needed to listen. Tap the talk button when you want to talk.</p></div>
-   </div>
-   <p class="note okc" id="fromLink" hidden>You scanned a code for channel <b></b>. Leave the name as it is so you join the same channel.</p>
-   <label for="ch">Channel name</label>
-   <input id="ch" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="32">
-   <label for="nm">Your call sign</label>
-   <input id="nm" autocomplete="nickname" maxlength="20" placeholder="e.g. Architect">
-   <button class="btn go" id="joinBtn">Join channel</button>
-   <p class="note">Anyone with the same channel name joins the same line, so pick something hard to guess.</p>
-   <p class="note err" id="joinErr" hidden></p>
+    <p class="note okc" id="fromLink" hidden>You scanned a code for channel <b></b>. Leave the name as it is so you join the same channel.</p>
+    <label for="ch">Channel name</label>
+    <input id="ch" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="32">
+    <label for="nm">Your name</label>
+    <input id="nm" autocomplete="nickname" maxlength="20" placeholder="e.g. Architect">
+    <button class="btn go" id="joinBtn">Join channel</button>
+    <p class="note">Anyone with the same channel name joins the same chat, so pick something hard to guess.</p>
+    <p class="note err" id="joinErr" hidden></p>
+   </section>
   </section>
- </section>
+
+  <!-- TOPICS -->
+  <section class="view" id="v-topics" hidden>
+   <div class="empty whenOff"><p class="ehead">No topics yet</p><p class="note">Join a channel to see and start topics.</p><button class="btn go" data-go="radio">Join a channel</button></div>
+   <div class="whenOn">
+    <div class="thead"><h2>Live topics</h2><button class="btn go sm" id="newSubBtn">+ New topic</button></div>
+    <p class="note tight">Up to 2 topics run at once. When one's timer runs out, the next in line takes its place. Tap a topic to comment.</p>
+    <div id="liveSubs"></div>
+    <h3 class="qh">Up next</h3>
+    <div id="queueSubs"></div>
+   </div>
+  </section>
+
+  <!-- ONE TOPIC -->
+  <section class="view" id="v-sub" hidden>
+   <button class="back" data-go="topics">‹ Topics</button>
+   <div class="subhead"><span class="sav" id="subAv"></span><div class="subt"><h2 id="subTitle"></h2><small id="subBy"></small></div><span class="timer" id="subTimer"></span></div>
+   <div class="tbar"><i id="subProg"></i></div>
+   <section class="chatbox">
+    <div class="chead"><b>Comments</b><span id="subCount" class="muted"></span></div>
+    <div class="feed" id="subFeed"></div>
+    <form class="composer" id="subForm" autocomplete="off"><span class="cav" id="cav2"></span><input id="subIn" maxlength="200" placeholder="Add a comment…" enterkeyhint="send"><button class="send" aria-label="Send comment"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l16-8-6 16-2.5-6.5z"/></svg></button></form>
+    <p class="ended" id="subEnded" hidden>This topic has ended. Comments are closed.</p>
+   </section>
+  </section>
 
  <!-- CREW -->
  <section class="view" id="v-crew" hidden>
@@ -337,7 +427,7 @@ body.private .plate{color:#2a1b57}
    <p class="note tight">Tap someone to ask for a private chat.</p>
    <ul id="roster"></ul>
    <p class="note" id="netSt" hidden></p>
-   <div class="row"><button class="btn ghost" id="leaveBtn">Leave channel</button></div>
+   <div class="row"><button class="btn go" data-go="invite">Invite people</button><button class="btn ghost" id="leaveBtn">Leave channel</button></div>
   </section>
   <section class="card whenOn">
    <h2>Tips</h2>
@@ -387,14 +477,24 @@ body.private .plate{color:#2a1b57}
  </section>
 </main>
 
+<div class="sheet-bg" id="subSheet" hidden><form class="sheet" id="subCreate" role="dialog" aria-modal="true" aria-labelledby="nsTitle" autocomplete="off">
+ <h2 id="nsTitle">Start a topic</h2>
+ <p class="note tight">Ask a question or kick off a subject. Everyone on the channel can comment until the timer runs out.</p>
+ <input id="nsText" maxlength="80" placeholder="e.g. Best feed in Port Hedland?">
+ <p class="lab">How long should it run?</p>
+ <div class="durs" id="nsDur" role="radiogroup"><button type="button" role="radio" data-m="5">5 min</button><button type="button" role="radio" data-m="10" aria-checked="true">10 min</button><button type="button" role="radio" data-m="15">15 min</button><button type="button" role="radio" data-m="30">30 min</button></div>
+ <p class="note err" id="nsErr" hidden></p>
+ <div class="shbtns"><button class="btn go" type="submit">Start topic</button><button class="btn ghost" type="button" id="nsCancel">Cancel</button></div>
+</form></div>
+
 <div class="sheet-bg" id="sheet" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="shTitle">
  <div class="shav" id="shAv"></div><h2 id="shTitle"></h2><p class="note" id="shText"></p><div class="shbtns" id="shBtns"></div>
 </div></div>
 
 <nav class="tabs" aria-label="Sections">
- <button data-tab="radio" aria-current="page"><svg viewBox="0 0 24 24"><rect x="5" y="6" width="14" height="16" rx="3"/><path d="M10 6V2"/><rect x="8" y="9" width="8" height="3" rx="1"/><circle cx="12" cy="17" r="2.2"/></svg><span>Radio</span></button>
+ <button data-tab="radio" aria-current="page"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg><span>Live</span></button>
+ <button data-tab="topics"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg><span>Topics</span><b class="badge" id="topicBadge" hidden></b></button>
  <button data-tab="crew"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><circle cx="17" cy="9" r="2.6"/><path d="M16.5 14.2c2.9.2 5 2.3 5 5.3"/></svg><span>Crew</span><b class="badge" id="crewBadge" hidden></b></button>
- <button data-tab="invite"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3"/></svg><span>Invite</span></button>
  <button data-tab="me"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg><span>Me</span></button>
 </nav>
 
@@ -2791,7 +2891,7 @@ function animTick(){ // flips talk/idle classes only, so running animations keep
 setInterval(animTick,150);
 function buildPicker(){
  const g=$('avGrid');g.innerHTML=AVATARS.map(a=>'<button class="avb" role="radio" data-id="'+a.id+'" aria-label="'+a.n+'" title="'+a.n+'">'+avSVG(a.id,'pick')+'</button>').join('');
- const sync=()=>{for(const b of g.children){const on=b.dataset.id===myAv;b.setAttribute('aria-checked',on?'true':'false')}$('joinAv').innerHTML=avSVG(myAv,'idle');$('avName').textContent='You\'re '+(AVMAP[myAv]||AVATARS[0]).n+'. Tap another to change. Everyone sees it pop up when you talk.'};
+ const sync=()=>{for(const b of g.children){const on=b.dataset.id===myAv;b.setAttribute('aria-checked',on?'true':'false')}$('joinAv').innerHTML=avSVG(myAv,'idle');if($('cav'))$('cav').innerHTML=avSVG(myAv,'');$('avName').textContent='You\'re '+(AVMAP[myAv]||AVATARS[0]).n+'. Tap another to change. Everyone sees it pop up when you talk.'};
  g.addEventListener('click',e=>{const b=e.target.closest('.avb');if(!b)return;myAv=b.dataset.id;try{localStorage.setItem('wt-av',myAv)}catch(_){}
   sync();if(peer)hello();stageKey='';render();const sv=b.querySelector('svg');sv.classList.remove('pop');void sv.getBoundingClientRect();sv.classList.add('pop')});
  sync();
@@ -2799,12 +2899,7 @@ function buildPicker(){
 function rxNames(now){return [...peers.entries()].filter(([id,p])=>(!privOn()||id===priv.id)&&(p.talk||now-(p.lastLoud||0)<500)).map(([,p])=>p.name||'Someone')}
 function render(){
  document.body.classList.toggle('joined',!!peer);whoStrip();
- {const lk=clients.filter(c=>c.connected).length,bars=!peer?0:lk>=3?4:lk===2?3:lk===1?2:0;
-  [...$('lcdSig').children].forEach((b,i)=>b.classList.toggle('on',i<bars));
-  const now=Date.now(),txLive=talking||(openLine&&!!stream&&!!peer),rxOn=rxNames(now).length>0;
-  $('lcdMic').textContent=!stream?'MIC OFF':txLive?'● LIVE':'MIC ON';
-  $('ledNet').className=peer?(lk?'g':'a'):'';$('ledTx').className=txLive?'r':rxOn?'a':'';
-  const bz=$('bezel');bz.className='bezel '+(!peer?'':txLive?'tx':rxOn?'rx':stream?'ready':'idle');}document.body.classList.toggle('private',privOn());
+ {const now=Date.now(),txLive=talking||(openLine&&!!stream&&!!peer),rxOn=rxNames(now).length>0;$('bezel').className='bezel '+(!peer?'':txLive?'tx':rxOn?'rx':stream?'ready':'idle');}document.body.classList.toggle('private',privOn());
  if(privOn()){$('pvBar').hidden=false;$('pvTitle').textContent='Private with '+pname(priv.id);$('pvAv').innerHTML=avSVG(pav(priv.id),'sm')}else $('pvBar').hidden=true;
  {const lk=clients.filter(c=>c.connected).length;$('hdrCh').textContent=peer?'CH '+channel.toUpperCase():'Not on a channel';$('hdrDot').className='dot'+(peer?(lk?' on':' wait'):'');
   const n=peers.size;$('crewBadge').hidden=!peer||!n;$('crewBadge').textContent=n;
@@ -2958,6 +3053,141 @@ async function onPrivMsg(id,m){ // control messages addressed to me
 }
 function privGone(id){if(priv&&priv.id===id){if(priv.st==='active')endPrivate(false,pname(id)+' left the channel');else{const r=priv.st==='ringing';ring(false);clearTimeout(priv.t);priv=null;if(r)closeSheet();render()}}}
 
+/* ---------- live chat + timed topics ----------
+   Messages travel encrypted like the voice. A short "board" (recent chat + topics) is left on the relay,
+   so anyone who joins later still sees what's going on. */
+const chat=[],subs=new Map(),seenIds=new Set();
+const DURS=[5,10,15,30],MAX_QUEUE=8,MAX_MINE=2,KEEP_MS=3*3600e3;
+let curSub=null,lastSend=0,boardT=0;
+const rid12=()=>hex(crypto.getRandomValues(new Uint8Array(6)));
+const okId=x=>typeof x==='string'&&/^[0-9a-f]{12}$/.test(x);
+const cleanTxt=(t,n)=>String(t||'').replace(/[\u0000-\u001f\u007f]/g,' ').trim().slice(0,n);
+function schedule(){ // same list -> same timetable on every phone: two lanes, each topic runs after the one before it in its lane
+ const list=[...subs.values()].sort((a,b)=>a.created-b.created||(a.id<b.id?-1:1)),lane=[0,0];
+ for(const s of list){const i=lane[0]<=lane[1]?0:1;s.start=Math.max(s.created,lane[i]);s.end=s.start+s.dur*60000;lane[i]=s.end}
+ return list;
+}
+function subState(now){const l=schedule();return {live:l.filter(s=>s.start<=now&&now<s.end),next:l.filter(s=>s.start>now)}}
+function addChat(m){if(seenIds.has(m.id))return false;seenIds.add(m.id);chat.push(m);chat.sort((a,b)=>a.ts-b.ts);if(chat.length>200)chat.splice(0,chat.length-200);return true}
+function addSub(s){if(subs.has(s.id))return false;s.comments=s.comments||[];subs.set(s.id,s);return true}
+function addCmt(c){const s=subs.get(c.sid);if(!s||seenIds.has(c.id))return false;seenIds.add(c.id);s.comments.push(c);s.comments.sort((a,b)=>a.ts-b.ts);if(s.comments.length>200)s.comments.splice(0,s.comments.length-200);return true}
+function vChat(m){return okId(m.id)&&typeof m.text==='string'&&m.text.trim()?{id:m.id,uid:String(m.uid||'').slice(0,16),name:cleanTxt(m.name,20)||'Someone',av:AVMAP[m.av]?m.av:'',text:cleanTxt(m.text,200),ts:+m.ts||Date.now()}:null}
+function vSub(s){return s&&okId(s.id)&&typeof s.title==='string'&&s.title.trim()&&DURS.includes(+s.dur)?{id:s.id,uid:String(s.uid||'').slice(0,16),title:cleanTxt(s.title,80),dur:+s.dur,created:Math.min(+s.created||Date.now(),Date.now()+60000),name:cleanTxt(s.name,20)||'Someone',av:AVMAP[s.av]?s.av:'',comments:[]}:null}
+function onContent(m){
+ let ch=false;
+ if(m.t==='chat'){const c=vChat(m);if(c&&addChat(c)){appendMsg($('feed'),c,true);ch=true}}
+ else if(m.t==='sub'){const s=vSub(m.s);if(s&&addSub(s)){ch=true;topicsUI(true);sysLine('New topic: '+s.title)}}
+ else if(m.t==='cmt'){const c=vChat(m);if(c&&okId(m.sid)){c.sid=m.sid;if(addCmt(c)){if(curSub===m.sid)appendMsg($('subFeed'),c,true);topicsUI(true)}}}
+ return ch;
+}
+function mergeBoard(b){
+ if(!b||typeof b!=='object')return;
+ let any=false;
+ for(const s of (Array.isArray(b.subs)?b.subs:[]).slice(0,30)){const v=vSub(s);if(!v)continue;if(addSub(v))any=true;
+  for(const c of (Array.isArray(s.comments)?s.comments:[]).slice(-60)){const vc=vChat(c);if(vc){vc.sid=v.id;if(addCmt(vc))any=true}}}
+ for(const m of (Array.isArray(b.chat)?b.chat:[]).slice(-80)){const c=vChat(m);if(c&&addChat(c))any=true}
+ if(any){renderFeed($('feed'),chat);topicsUI(true);if(curSub)openSub(curSub,true)}
+}
+function pushBoard(){ // left on the relay (retained) so latecomers catch up
+ clearTimeout(boardT);boardT=setTimeout(async()=>{
+  if(!key)return;const now=Date.now();
+  const sb=[...subs.values()].filter(s=>(s.end||now+1)>now-60000).slice(-12).map(s=>({id:s.id,uid:s.uid,title:s.title,dur:s.dur,created:s.created,name:s.name,av:s.av,comments:s.comments.slice(-30).map(c=>({id:c.id,uid:c.uid,name:c.name,av:c.av,text:c.text,ts:c.ts}))}));
+  const body={chat:chat.slice(-50).map(c=>({id:c.id,uid:c.uid,name:c.name,av:c.av,text:c.text,ts:c.ts})),subs:sb};
+  const pk=await pack(3,new TextEncoder().encode(JSON.stringify(body)));
+  for(const c of clients)if(c.connected)try{c.publish(topic+'/b',pk,{qos:0,retain:true})}catch(e){}
+ },1500);
+}
+function canSend(){const t=Date.now();if(t-lastSend<700)return false;lastSend=t;return true}
+function sendChat(text){
+ text=cleanTxt(text,200);if(!text||!peer||!canSend())return;
+ const m={t:'chat',id:rid12(),uid:hex(myId),name:myName,av:myAv,text,ts:Date.now()};
+ addChat(vChat(m));appendMsg($('feed'),vChat(m),true,true);sendJSON(m);pushBoard();
+}
+function sendCmt(sid,text){
+ text=cleanTxt(text,200);const s=subs.get(sid);if(!text||!s||!peer||!canSend())return;
+ if(Date.now()>=s.end)return;
+ const m={t:'cmt',sid,id:rid12(),uid:hex(myId),name:myName,av:myAv,text,ts:Date.now()};
+ const c=vChat(m);c.sid=sid;addCmt(c);appendMsg($('subFeed'),c,true,true);sendJSON(m);pushBoard();topicsUI(true);
+}
+function createSub(title,dur){
+ title=cleanTxt(title,80);if(!title)return 'Type a topic first.';
+ const now=Date.now(),st=subState(now),me=hex(myId);
+ if(st.next.length>=MAX_QUEUE)return 'The queue is full. Try again when a topic finishes.';
+ if([...st.live,...st.next].filter(s=>s.uid===me).length>=MAX_MINE)return 'You already have '+MAX_MINE+' topics live or waiting.';
+ const s={id:rid12(),uid:me,title,dur,created:now,name:myName,av:myAv};
+ addSub(vSub(s));sendJSON({t:'sub',s});pushBoard();topicsUI(true);return '';
+}
+
+/* rendering: compact rows like a livestream chat */
+function msgEl(m,mine){
+ const row=document.createElement('div');row.className='msg'+(mine?' me':'');
+ const a=document.createElement('span');a.className='mav';a.innerHTML=avSVG(m.av||'','');
+ const b=document.createElement('span');b.className='mb';
+ const n=document.createElement('span');n.className='mn';n.textContent=m.name;
+ const t=document.createElement('span');t.className='mt';t.textContent=m.text;
+ b.append(n,t);row.append(a,b);return row;
+}
+function nearBottom(f){return f.scrollHeight-f.scrollTop-f.clientHeight<60}
+function appendMsg(f,m,scroll,mine){
+ if(!f)return;const stick=nearBottom(f)||mine;const e=f.querySelector('.fempty');if(e)e.remove();
+ f.append(msgEl(m,m.uid===hex(myId||new Uint8Array(8))));
+ while(f.children.length>200)f.firstChild.remove();
+ if(stick)f.scrollTop=f.scrollHeight;else if(f.id==='feed')$('newMsg').hidden=false;
+}
+function sysLine(text){const f=$('feed');if(!f)return;const stick=nearBottom(f);const d=document.createElement('div');d.className='sys';d.textContent=text;f.append(d);if(stick)f.scrollTop=f.scrollHeight}
+function renderFeed(f,list){
+ f.textContent='';
+ if(!list.length){const d=document.createElement('div');d.className='fempty';d.textContent=f.id==='feed'?'No messages yet. Say g\'day!':'No comments yet. Be the first.';f.append(d);return}
+ for(const m of list)f.append(msgEl(m,myId&&m.uid===hex(myId)));
+ f.scrollTop=f.scrollHeight;
+}
+const mmss=ms=>{ms=Math.max(0,ms);const s=Math.ceil(ms/1000),h=Math.floor(s/3600),m=Math.floor(s%3600/60),r=s%60;return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(r).padStart(2,'0')};
+function subCard(s,now,live){
+ const b=document.createElement('button');b.className='sub'+(live?' live':'');b.dataset.sid=s.id;
+ const av=document.createElement('span');av.className='sav';av.innerHTML=avSVG(s.av,'');
+ const tx=document.createElement('span');tx.className='stx';
+ const ti=document.createElement('b');ti.textContent=s.title;
+ const me=document.createElement('small');me.textContent=s.name+' · '+s.comments.length+(s.comments.length===1?' comment':' comments');
+ tx.append(ti,me);
+ const tm=document.createElement('span');tm.className='timer';tm.dataset.sid=s.id;tm.textContent=live?mmss(s.end-now):'in '+mmss(s.start-now);
+ b.append(av,tx,tm);
+ if(live){const bar=document.createElement('i');bar.className='sbar';bar.dataset.sid=s.id;bar.style.width=Math.max(0,100*(s.end-now)/(s.dur*60000))+'%';b.append(bar)}
+ b.addEventListener('click',()=>openSub(s.id));
+ return b;
+}
+let subSig='';
+function topicsUI(force){
+ const now=Date.now();for(const [id,s] of subs)if((s.end||now)<now-KEEP_MS)subs.delete(id);
+ const st=subState(now),sig=st.live.map(s=>s.id+s.comments.length).join()+'|'+st.next.map(s=>s.id).join();
+ $('topicBadge').hidden=!peer||!st.live.length;$('topicBadge').textContent=st.live.length;
+ if(force||sig!==subSig){subSig=sig;
+  const L=$('liveSubs'),Q=$('queueSubs'),P=$('pins');L.textContent='';Q.textContent='';P.textContent='';
+  if(!st.live.length){const d=document.createElement('div');d.className='fempty';d.textContent='No live topics. Start one and get people talking.';L.append(d)}
+  for(const s of st.live){L.append(subCard(s,now,true));P.append(subCard(s,now,true))}
+  if(!st.next.length){const d=document.createElement('div');d.className='fempty';d.textContent='Nothing waiting.';Q.append(d)}
+  for(const s of st.next)Q.append(subCard(s,now,false));
+  if(!st.live.length){const b=document.createElement('button');b.className='pinnew';b.textContent='+ Start a topic for everyone to comment on';b.addEventListener('click',openNewSub);P.append(b)}
+ }else{
+  for(const t of document.querySelectorAll('.timer[data-sid]')){const s=subs.get(t.dataset.sid);if(!s)continue;t.textContent=s.start>now?'in '+mmss(s.start-now):mmss(s.end-now)}
+  for(const i of document.querySelectorAll('.sbar[data-sid]')){const s=subs.get(i.dataset.sid);if(s)i.style.width=Math.max(0,100*(s.end-now)/(s.dur*60000))+'%'}
+ }
+ if(curSub)subHead(now);
+}
+function subHead(now){
+ const s=subs.get(curSub);if(!s){$('subEnded').hidden=false;$('subForm').hidden=true;return}
+ schedule();const live=s.start<=now&&now<s.end,ended=now>=s.end;
+ $('subTimer').textContent=ended?'Ended':live?mmss(s.end-now)+' left':'Starts in '+mmss(s.start-now);
+ $('subProg').style.width=live?Math.max(0,100*(s.end-now)/(s.dur*60000))+'%':ended?'0%':'100%';
+ $('subForm').hidden=ended;$('subEnded').hidden=!ended;$('subCount').textContent=s.comments.length?s.comments.length+'':'';
+}
+function openSub(id,keepScroll){
+ const s=subs.get(id);if(!s)return;curSub=id;
+ $('subAv').innerHTML=avSVG(s.av,'');$('subTitle').textContent=s.title;$('subBy').textContent='Started by '+s.name+' · '+s.dur+' min';
+ $('cav2').innerHTML=avSVG(myAv,'');renderFeed($('subFeed'),s.comments);subHead(Date.now());
+ if(!keepScroll)goTab('sub');
+}
+function openNewSub(){if(!peer){goTab('radio');return}$('nsErr').hidden=true;$('nsText').value='';$('subSheet').hidden=false;setTimeout(()=>$('nsText').focus(),50)}
+
 async function onMsg(_t,buf){
  if(!key)return;
  try{
@@ -2967,11 +3197,13 @@ async function onMsg(_t,buf){
   const id=hex(plain.slice(1,9));if(id===hex(myId))return;
   const s=new DataView(plain.buffer).getUint32(9),k=id+':'+s;
   if(seen.has(k))return;seen.set(k,1);if(seen.size>1500)for(const kk of [...seen.keys()].slice(0,750))seen.delete(kk);
+  if(plain[0]===3){try{mergeBoard(JSON.parse(new TextDecoder().decode(plain.subarray(13))))}catch(e){}return}
   let p=peers.get(id);const isNew=!p;if(!p){p={name:'',talk:false,last:0};peers.set(id,p)}
   p.last=Date.now();
   if(plain[0]===1){if(privOn()&&!onPriv)return; /* channel is muted during a private chat */ p.lastAudio=Date.now();playFrame(p,plain.subarray(13));return}
-  if(p.jseq!==undefined&&s<=p.jseq)return; p.jseq=s; // ignore an older state message arriving late via another relay
   const m=JSON.parse(new TextDecoder().decode(plain.subarray(13)));if(!m||typeof m!=='object')return;
+  if((m.t==='chat'||m.t==='sub'||m.t==='cmt')&&!onPriv){if(typeof m.name==='string')p.name=m.name.slice(0,20);if(typeof m.av==='string'&&AVMAP[m.av])p.av=m.av;onContent(m);return}
+  if(p.jseq!==undefined&&s<=p.jseq)return; p.jseq=s; // ignore an older state message arriving late via another relay
   if(typeof m.name==='string')p.name=m.name.slice(0,20);
   if(typeof m.open==='boolean')p.open=m.open;
   if(typeof m.av==='string'&&AVMAP[m.av])p.av=m.av;
@@ -3062,7 +3294,7 @@ async function start(){
  peer={id:hex(myId)};
  clients=BROKERS.map(url=>{
   const c=mqtt.connect(url,{clientId:'sr_'+hex(crypto.getRandomValues(new Uint8Array(6))),clean:true,keepalive:20,reconnectPeriod:3000,connectTimeout:8000,protocolVersion:4});
-  c.on('connect',()=>{c.subscribe(topic+'/c',{qos:0},()=>{hello();render()});if(privOn())c.subscribe(priv.topic,{qos:0});if(audioSub===c)c.subscribe(topic+'/a',{qos:0});pickAudio()});
+  c.on('connect',()=>{c.subscribe(topic+'/c',{qos:0},()=>{hello();render()});c.subscribe(topic+'/b',{qos:0});if(privOn())c.subscribe(priv.topic,{qos:0});if(audioSub===c)c.subscribe(topic+'/a',{qos:0});pickAudio()});
   c.on('message',onMsg);
   c.on('close',()=>{if(audioSub===c){audioSub=null;pickAudio()}render()});c.on('offline',render);c.on('error',()=>{});
   return c});
@@ -3087,7 +3319,7 @@ function netStop(){
  const done=()=>setTimeout(()=>cs.forEach(c=>{try{c.end(true)}catch(e){}}),300);
  try{if(key&&cs.some(c=>c.connected))pack(2,new TextEncoder().encode(JSON.stringify({t:'bye'}))).then(pk=>{for(const c of cs)if(c.connected)try{c.publish(topic+'/c',pk,{qos:0})}catch(e){}done()},done);else done()}catch(e){done()}
  try{proc&&proc.disconnect();micSrc&&micSrc.disconnect()}catch(e){}proc=micSrc=null;
- peers.clear();peer=null;key=null;audioSub=null;
+ peers.clear();peer=null;key=null;audioSub=null;chat.length=0;subs.clear();seenIds.clear();curSub=null;subSig='';
 }
 
 /* ---------- online check + QR ---------- */
@@ -3201,6 +3433,7 @@ $('joinBtn').addEventListener('click',async()=>{
  if(stream)stream.getAudioTracks().forEach(t=>t.enabled=true);
  if(typeof mqtt==='undefined'){err.textContent='Radio engine failed to load. Refresh the page.';err.hidden=false;return}
  leaving=false;$('joinCard').hidden=true;$('onCard').hidden=false;$('ptt').disabled=false;
+ renderFeed($('feed'),chat);$('cav').innerHTML=avSVG(myAv,'');$('chatIn').placeholder='Chat as '+myName+'…';topicsUI(true);
  showQR();start().catch(()=>{err.textContent='Couldn\'t start the radio. Refresh and try again.';err.hidden=false});render();goTab('radio');
 });
 function leave(){
@@ -3267,7 +3500,8 @@ $('andClose').addEventListener('click',()=>$('andInstall').hidden=true);
 /* ---------- app tabs ---------- */
 function goTab(t){
  for(const v of document.querySelectorAll('.view'))v.hidden=v.id!=='v-'+t;
- for(const b of document.querySelectorAll('.tabs button')){if(b.dataset.tab===t)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')}
+ const nt=t==='sub'?'topics':t==='invite'?'crew':t;if(t!=='sub')curSub=null;
+ for(const b of document.querySelectorAll('.tabs button')){if(b.dataset.tab===nt)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')}
  try{sessionStorage.setItem('wt-tab',t)}catch(e){}
  window.scrollTo(0,0);
 }
@@ -3287,6 +3521,19 @@ function alertUI(){const ok='Notification' in window;const st=ok?Notification.pe
  else if(!ok)$('alertTxt').textContent='This browser can\'t show alerts. You\'ll still hear the ring and see the request when the app is open.'}
 $('alertBtn').addEventListener('click',()=>{try{Notification.requestPermission().then(alertUI,alertUI)}catch(e){}});
 alertUI();
+
+/* chat + topics wiring */
+$('chatForm').addEventListener('submit',e=>{e.preventDefault();sendChat($('chatIn').value);$('chatIn').value=''});
+$('subForm').addEventListener('submit',e=>{e.preventDefault();if(curSub)sendCmt(curSub,$('subIn').value);$('subIn').value=''});
+$('feed').addEventListener('scroll',()=>{if(nearBottom($('feed')))$('newMsg').hidden=true});
+$('newMsg').addEventListener('click',()=>{const f=$('feed');f.scrollTop=f.scrollHeight;$('newMsg').hidden=true});
+$('newSubBtn').addEventListener('click',openNewSub);
+$('nsCancel').addEventListener('click',()=>$('subSheet').hidden=true);
+$('subSheet').addEventListener('click',e=>{if(e.target===$('subSheet'))$('subSheet').hidden=true});
+$('nsDur').addEventListener('click',e=>{const b=e.target.closest('button[data-m]');if(!b)return;for(const x of $('nsDur').children)x.setAttribute('aria-checked',x===b?'true':'false')});
+$('subCreate').addEventListener('submit',e=>{e.preventDefault();const b=$('nsDur').querySelector('[aria-checked=true]');const err=createSub($('nsText').value,+(b?b.dataset.m:10));
+ if(err){$('nsErr').textContent=err;$('nsErr').hidden=false;return}$('subSheet').hidden=true;goTab('topics')});
+setInterval(()=>{if(peer)topicsUI(false)},1000);
 
 buildPicker();
 render();
