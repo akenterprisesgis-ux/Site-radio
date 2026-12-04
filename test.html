@@ -165,6 +165,13 @@ main>.card.warn{margin:0 0 14px}
 body:not(.joined) .whenOn{display:none!important}body.joined .whenOff{display:none!important}
 body.joined #joinCard{display:none}
 .fromlink{margin-top:12px;padding:12px;border-radius:12px;background:#1f3a26;border:1px solid #3bd15a55}.fromlink .btn.go{margin-top:10px}
+
+.btn.warn{color:#ff7b7b;border-color:#ff7b7b66}.btn.go.warnfill{background:#e5484d;color:#fff;border-color:#e5484d}
+.msg[data-uid]{cursor:pointer}
+.sub.hid{opacity:.5}
+.blist{list-style:none;margin:8px 0 0;padding:0}.blist li{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:52px;border-top:1px solid #36393d}
+.btn.sm{width:auto;min-height:40px;padding:0 16px;margin:0}
+.cinfo em{font-style:normal;color:var(--body);font-weight:600}
 .prow{display:flex;gap:8px}.prow input{flex:1}.prow .btn.go{width:auto;margin:0;min-height:48px;padding:0 22px}
 body.joined #campCard{display:none}
 .camphead{display:flex;align-items:center;justify-content:space-between;gap:10px}.camphead h2{margin:0}
@@ -440,7 +447,7 @@ body.joined main{padding-top:10px;padding-bottom:calc(86px + env(safe-area-inset
     </div>
     <label for="nm">Your name</label>
     <input id="nm" autocomplete="nickname" maxlength="20" placeholder="e.g. Architect">
-    <div class="fromlink" id="fromLink" hidden><p class="note okc tight">You scanned a code for <b></b>.</p><button class="btn go" id="linkJoin">Join it</button></div>
+    <div class="fromlink" id="fromLink" hidden><p class="note okc tight">This link is for <b></b>.</p><button class="btn go" id="linkJoin">Join it</button></div>
     <label for="ch">Private channel</label>
     <div class="prow"><input id="ch" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="32"><button class="btn go" id="joinBtn">Join</button></div>
     <p class="note">Only people with this exact name get in, so pick something hard to guess.</p>
@@ -491,7 +498,7 @@ body.joined main{padding-top:10px;padding-bottom:calc(86px + env(safe-area-inset
   </div>
   <section class="card whenOn" id="onCard" hidden>
    <h2>On the channel</h2>
-   <p class="note tight">Tap someone to ask for a private chat.</p>
+   <p class="note tight">Tap someone to talk privately, mute, block or report.</p>
    <ul id="roster"></ul>
    <p class="note" id="netSt" hidden></p>
    <div class="row"><button class="btn go" data-go="invite">Invite people</button><button class="btn ghost" id="leaveBtn">Leave channel</button></div>
@@ -540,6 +547,11 @@ body.joined main{padding-top:10px;padding-bottom:calc(86px + env(safe-area-inset
     <ol class="steps" id="fixSteps"></ol>
     <button class="btn go" id="retryBtn">I've allowed it, try again</button>
    </div>
+  </section>
+  <section class="card" id="blockCard" hidden>
+   <h2>Blocked people</h2>
+   <p class="note tight">You won't hear them or see their messages on any channel.</p>
+   <ul class="blist" id="blockList"></ul>
   </section>
  </section>
 </main>
@@ -2945,9 +2957,9 @@ function whoStrip(){ // rebuilt only when the people or their characters change,
  const list=[['me','You',myAv],...[...peers].map(([id,p])=>[id,p.name||'Someone',p.av||''])];
  const sig=list.map(x=>x.join('|')).join(';');$('alone').hidden=peers.size>0;
  if(sig===whoSig)return;whoSig=sig;const row=$('whoRow');row.textContent='';
- for(const [k,n,av] of list){const b=document.createElement('button');b.className='wp';b.dataset.key=k;b.setAttribute('aria-label',k==='me'?'You':'Talk privately with '+n);
+ for(const [k,n,av] of list){const b=document.createElement('button');b.className='wp';b.dataset.key=k;b.setAttribute('aria-label',k==='me'?'You':'Options for '+n);
   const a=document.createElement('span');a.className='wav';a.innerHTML=avSVG(av,'');const t=document.createElement('span');t.className='wn';t.textContent=n;b.append(a,t);
-  b.addEventListener('click',()=>{if(k==='me')goTab('me');else onRowTap(k)});row.append(b)}
+  b.addEventListener('click',()=>{if(k==='me')goTab('me');else personSheet(k)});row.append(b)}
 }
 function animTick(){ // flips talk/idle classes only, so running animations keep going smoothly
  const now=Date.now(),meLive=talking||(openLine&&!!stream&&!!peer),meTalk=talking||(meLive&&now-myLoud<350);
@@ -2986,11 +2998,12 @@ function render(){
   ns.textContent=links?'Connected to the relay ('+links+' of '+clients.length+' links up). Works on Wi-Fi and 4G.':'Can\'t reach the relay yet. Check this phone has internet. Retrying…'}
  const ul=$('roster'),keep=new Set();
  const row=(key,name,cls,you,p,av)=>{keep.add(key);let r=rows.get(key);
-  if(!r){const li=document.createElement('li');if(!you){li.className='tap';li.tabIndex=0;li.setAttribute('role','button');li.addEventListener('click',()=>onRowTap(key));li.addEventListener('keydown',e=>{if(e.key==='Enter')onRowTap(key)})}li.innerHTML='<span class="ra"></span><span class="led"></span><span class="nm"></span>'+(you?'<span class="you">(you)</span>':'<span class="vlink"></span><span class="lvl"><i></i></span>');
+  if(!r){const li=document.createElement('li');if(!you){li.className='tap';li.tabIndex=0;li.setAttribute('role','button');li.addEventListener('click',()=>personSheet(key));li.addEventListener('keydown',e=>{if(e.key==='Enter')personSheet(key)})}li.innerHTML='<span class="ra"></span><span class="led"></span><span class="nm"></span>'+(you?'<span class="you">(you)</span>':'<span class="vlink"></span><span class="lvl"><i></i></span>');
    r={li,ra:li.querySelector('.ra'),led:li.querySelector('.led'),nm:li.querySelector('.nm'),vl:li.querySelector('.vlink'),lv:li.querySelector('.lvl i'),av:''};rows.set(key,r)}
-  if(r.av!==av){r.ra.innerHTML=avSVG(av,'sm');r.av=av}
+  if(!you&&hiddenDev(devOf(key)))av='';
+ if(r.av!==av){r.ra.innerHTML=avSVG(av,'sm');r.av=av}
   r.led.className='led '+cls;r.nm.textContent=name;
-  if(p){const ok=now-p.last<10000;r.vl.className='vlink '+(ok?'good':'bad');r.vl.textContent=!ok?'signal lost':(privOn()&&priv.id===key)?'private with you':p.priv?'in private chat':p.open?'open line':'connected';r.li.classList.toggle('pvme',privOn()&&priv.id===key);p.lvlEl=r.lv}
+  if(p){const ok=now-p.last<10000;r.vl.className='vlink '+(ok?'good':'bad');const sd=devOf(key);r.vl.className='vlink '+(chanMuted(sd)||blocked[sd]||muted.has(key)?'bad':ok?'good':'bad');r.vl.textContent=chanMuted(sd)?'muted by channel':blocked[sd]?'blocked':muted.has(key)?'muted':!ok?'signal lost':(privOn()&&priv.id===key)?'private with you':p.priv?'in private chat':p.open?'open line':'connected';r.li.classList.toggle('pvme',privOn()&&priv.id===key);p.lvlEl=r.lv}
   ul.append(r.li)};
  row('me',(myName||'You')+(!stream?' · listening':openLine?' · open line':''),live?'tx':'ok',true,null,myAv);
  for(const [id,p] of peers)row(id,p.name||'Someone',(p.talk||now-(p.lastLoud||0)<500)?'rx':'ok',false,p,p.av||'');
@@ -3018,7 +3031,7 @@ function publish(t,bytes){for(const c of clients)if(c.connected)try{c.publish(t,
 async function sendJSON(o){if(!key)return;publish(topic+'/c',await pack(2,new TextEncoder().encode(JSON.stringify(o))))}
 async function sendAudio(u8){if(!key)return;if(privOn()){const pv=priv;publish(pv.topic,await pack(1,u8,pv.key));return}publish(topic+'/a',await pack(1,u8))}
 async function sendTalk(on){const o={t:'talk',on,name:myName,av:myAv};if(privOn()){const pv=priv;publish(pv.topic,await pack(2,new TextEncoder().encode(JSON.stringify(o)),pv.key))}else sendJSON(o)}
-function hello(){sendJSON({t:'hi',name:myName,av:myAv,talk:talking&&!privOn(),open:openLine&&!!stream&&!privOn(),priv:privOn()})}
+function hello(){sendJSON({t:'hi',d:MYDEV,name:myName,av:myAv,talk:talking&&!privOn(),open:openLine&&!!stream&&!privOn(),priv:privOn()})}
 function pickAudio(){
  if(audioSub&&audioSub.connected&&clients.includes(audioSub))return;
  const old=audioSub;audioSub=clients.find(c=>c.connected)||null;
@@ -3037,6 +3050,47 @@ async function deriveKey(kp,pub,rid){
  const pk=await crypto.subtle.importKey('raw',ub64(pub),{name:'ECDH',namedCurve:'P-256'},false,[]);
  const bits=new Uint8Array(await crypto.subtle.deriveBits({name:'ECDH',public:pk},kp.privateKey,256));
  return crypto.subtle.importKey('raw',(await sha(hex(bits)+'|'+rid)).slice(0,16),'AES-GCM',false,['encrypt','decrypt']);
+}
+
+/* ---------- safety: mute, block, report ----------
+   Each phone keeps a lasting device id so a block sticks between visits.
+   Reports go to everyone on the channel; once enough different people report someone,
+   every phone mutes and hides them. */
+const MYDEV=(()=>{let d='';try{d=localStorage.getItem('wt-dev')||''}catch(e){}if(!/^[0-9a-f]{16}$/.test(d)){d=hex(crypto.getRandomValues(new Uint8Array(8)));try{localStorage.setItem('wt-dev',d)}catch(e){}}return d})();
+let blocked={};try{blocked=JSON.parse(localStorage.getItem('wt-block')||'{}')||{}}catch(e){}
+const muted=new Set(),reports=new Map();
+const okDev=d=>typeof d==='string'&&/^[0-9a-f]{16}$/.test(d);
+const repLimit=()=>3;
+function chanMuted(d){const x=reports.get(d);return !!x&&x.size>=repLimit()}
+function hiddenDev(d){return okDev(d)&&(!!blocked[d]||chanMuted(d))}
+function devOf(id){const p=peers.get(id);return (p&&p.dev)||''}
+function silenced(id){return muted.has(id)||hiddenDev(devOf(id))}
+function saveBlocks(){try{localStorage.setItem('wt-block',JSON.stringify(blocked))}catch(e){}}
+function refreshContent(){renderFeed($('feed'),chat);topicsUI(true);if(curSub)openSub(curSub,true);blockedUI();render()}
+function addReport(tg,by){if(!okDev(tg)||!okDev(by))return false;let x=reports.get(tg);if(!x){x=new Set();reports.set(tg,x)}if(x.has(by))return false;const was=chanMuted(tg);x.add(by);return !was&&chanMuted(tg)}
+function onReport(tg,by){if(addReport(tg,by)){const id=[...peers].find(([,p])=>p.dev===tg);if(id)id[1].talk=false;refreshContent();sysLine((id?(id[1].name||'Someone'):'Someone')+' was muted by the channel after reports.')}}
+function block(id){const d=devOf(id);if(!d)return;blocked[d]=pname(id);saveBlocks();const p=peers.get(id);if(p)p.talk=false;
+ if(priv&&priv.id===id){if(priv.st==='active')endPrivate(true);else privGone(id)}refreshContent()}
+function unblock(d){delete blocked[d];saveBlocks();refreshContent()}
+function personSheet(id){
+ if(!peers.has(id)||!peer)return;
+ const n=pname(id),d=devOf(id),isM=muted.has(id),isB=!!blocked[d],cm=chanMuted(d),pv=privOn()&&priv.id===id,btns=[];
+ if(pv||!silenced(id))btns.push({label:pv?'End private chat':'Talk privately',cls:'go',fn:()=>onRowTap(id)});
+ btns.push({label:isM?'Unmute their voice':'Mute their voice',fn:()=>{if(isM)muted.delete(id);else{muted.add(id);const p=peers.get(id);if(p)p.talk=false}render()}});
+ if(d)btns.push({label:isB?'Unblock':'Block',fn:()=>isB?unblock(d):block(id)});
+ if(d&&!reports.get(d)?.has(MYDEV))btns.push({label:'Report',cls:'ghost warn',fn:()=>reportSheet(id)});
+ btns.push({label:'Close',cls:'ghost'});
+ showSheet({av:pav(id),title:n,text:cm?'Muted for everyone after people on the channel reported them.':isB?'Blocked. You won\'t hear them or see their messages.':isM?'Muted. You won\'t hear their voice, but you\'ll still see their messages.':'',buttons:btns});
+}
+function reportSheet(id){
+ const n=pname(id),d=devOf(id);
+ showSheet({av:pav(id),title:'Report '+n+'?',text:'Use this for abuse, threats, harassment or spam. If '+repLimit()+' people on this channel report the same person, they\'re muted and hidden for everyone. Reporting also blocks them for you.',
+  buttons:[{label:'Report and block',cls:'go warnfill',fn:()=>{const hit=addReport(d,MYDEV);sendJSON({t:'rep',tg:d,d:MYDEV});pushBoard();block(id);if(hit)sysLine(n+' was muted by the channel after reports.');showSheet({title:'Thanks, reported',text:n+' is blocked for you. If others report them too, they\'ll be muted for everyone.'})}},{label:'Cancel'}]});
+}
+function blockedUI(){
+ const ul=$('blockList'),ks=Object.keys(blocked);$('blockCard').hidden=!ks.length;ul.textContent='';
+ for(const d of ks){const li=document.createElement('li');const sp=document.createElement('span');sp.textContent=blocked[d]||'Someone';
+  const b=document.createElement('button');b.className='btn ghost sm';b.textContent='Unblock';b.addEventListener('click',()=>unblock(d));li.append(sp,b);ul.append(li)}
 }
 const pname=id=>{const p=peers.get(id);return (p&&p.name)||'Someone'},pav=id=>{const p=peers.get(id);return (p&&p.av)||''};
 
@@ -3102,6 +3156,7 @@ async function onPrivMsg(id,m){ // control messages addressed to me
  const match=priv&&priv.id===id&&priv.rid===m.rid;
  if(m.t==='pv_req'){
   if(typeof m.pub!=='string'||m.pub.length>200)return;
+  if(silenced(id)){sendJSON({t:'pv_busy',to:id,rid:m.rid});return}
   if(priv){sendJSON({t:'pv_busy',to:id,rid:m.rid});return}
   priv={st:'ringing',id,rid:m.rid,theirPub:m.pub};
   ring(true);notifyBg('Private chat request',pname(id)+' wants to talk privately on DeeDoo.');
@@ -3141,8 +3196,8 @@ function subState(now){const l=schedule();return {live:l.filter(s=>s.start<=now&
 function addChat(m){if(seenIds.has(m.id))return false;seenIds.add(m.id);chat.push(m);chat.sort((a,b)=>a.ts-b.ts);if(chat.length>200)chat.splice(0,chat.length-200);return true}
 function addSub(s){if(subs.has(s.id))return false;s.comments=s.comments||[];subs.set(s.id,s);return true}
 function addCmt(c){const s=subs.get(c.sid);if(!s||seenIds.has(c.id))return false;seenIds.add(c.id);s.comments.push(c);s.comments.sort((a,b)=>a.ts-b.ts);if(s.comments.length>200)s.comments.splice(0,s.comments.length-200);return true}
-function vChat(m){return okId(m.id)&&typeof m.text==='string'&&m.text.trim()?{id:m.id,uid:String(m.uid||'').slice(0,16),name:cleanTxt(m.name,20)||'Someone',av:AVMAP[m.av]?m.av:'',text:cleanTxt(m.text,200),ts:+m.ts||Date.now()}:null}
-function vSub(s){return s&&okId(s.id)&&typeof s.title==='string'&&s.title.trim()&&DURS.includes(+s.dur)?{id:s.id,uid:String(s.uid||'').slice(0,16),title:cleanTxt(s.title,80),dur:+s.dur,created:Math.min(+s.created||Date.now(),Date.now()+60000),name:cleanTxt(s.name,20)||'Someone',av:AVMAP[s.av]?s.av:'',comments:[]}:null}
+function vChat(m){return okId(m.id)&&typeof m.text==='string'&&m.text.trim()?{id:m.id,uid:String(m.uid||'').slice(0,16),d:okDev(m.d)?m.d:'',name:cleanTxt(m.name,20)||'Someone',av:AVMAP[m.av]?m.av:'',text:cleanTxt(m.text,200),ts:+m.ts||Date.now()}:null}
+function vSub(s){return s&&okId(s.id)&&typeof s.title==='string'&&s.title.trim()&&DURS.includes(+s.dur)?{id:s.id,uid:String(s.uid||'').slice(0,16),d:okDev(s.d)?s.d:'',title:cleanTxt(s.title,80),dur:+s.dur,created:Math.min(+s.created||Date.now(),Date.now()+60000),name:cleanTxt(s.name,20)||'Someone',av:AVMAP[s.av]?s.av:'',comments:[]}:null}
 function onContent(m){
  let ch=false;
  if(m.t==='chat'){const c=vChat(m);if(c&&addChat(c)){appendMsg($('feed'),c,true);ch=true}}
@@ -3153,6 +3208,7 @@ function onContent(m){
 function mergeBoard(b){
  if(!b||typeof b!=='object')return;
  let any=false;
+ for(const x of (Array.isArray(b.rep)?b.rep:[]).slice(-60))if(Array.isArray(x)&&addReport(x[0],x[1]))any=true;
  for(const s of (Array.isArray(b.subs)?b.subs:[]).slice(0,30)){const v=vSub(s);if(!v)continue;if(addSub(v))any=true;
   for(const c of (Array.isArray(s.comments)?s.comments:[]).slice(-60)){const vc=vChat(c);if(vc){vc.sid=v.id;if(addCmt(vc))any=true}}}
  for(const m of (Array.isArray(b.chat)?b.chat:[]).slice(-80)){const c=vChat(m);if(c&&addChat(c))any=true}
@@ -3161,8 +3217,9 @@ function mergeBoard(b){
 function pushBoard(){ // left on the relay (retained) so latecomers catch up
  clearTimeout(boardT);boardT=setTimeout(async()=>{
   if(!key)return;const now=Date.now();
-  const sb=[...subs.values()].filter(s=>(s.end||now+1)>now-60000).slice(-12).map(s=>({id:s.id,uid:s.uid,title:s.title,dur:s.dur,created:s.created,name:s.name,av:s.av,comments:s.comments.slice(-30).map(c=>({id:c.id,uid:c.uid,name:c.name,av:c.av,text:c.text,ts:c.ts}))}));
-  const body={chat:chat.slice(-50).map(c=>({id:c.id,uid:c.uid,name:c.name,av:c.av,text:c.text,ts:c.ts})),subs:sb};
+  const sb=[...subs.values()].filter(s=>(s.end||now+1)>now-60000).slice(-12).map(s=>({id:s.id,uid:s.uid,d:s.d,title:s.title,dur:s.dur,created:s.created,name:s.name,av:s.av,comments:s.comments.slice(-30).map(c=>({id:c.id,uid:c.uid,d:c.d,name:c.name,av:c.av,text:c.text,ts:c.ts}))}));
+  const rep=[];for(const [tg,x] of reports)for(const by of x)rep.push([tg,by]);
+  const body={rep:rep.slice(-60),chat:chat.slice(-50).map(c=>({id:c.id,uid:c.uid,d:c.d,name:c.name,av:c.av,text:c.text,ts:c.ts})),subs:sb};
   const pk=await pack(3,new TextEncoder().encode(JSON.stringify(body)));
   for(const c of clients)if(c.connected)try{c.publish(topic+'/b',pk,{qos:0,retain:true})}catch(e){}
  },1500);
@@ -3170,13 +3227,13 @@ function pushBoard(){ // left on the relay (retained) so latecomers catch up
 function canSend(){const t=Date.now();if(t-lastSend<700)return false;lastSend=t;return true}
 function sendChat(text){
  text=cleanTxt(text,200);if(!text||!peer||!canSend())return;
- const m={t:'chat',id:rid12(),uid:hex(myId),name:myName,av:myAv,text,ts:Date.now()};
+ const m={t:'chat',d:MYDEV,id:rid12(),uid:hex(myId),name:myName,av:myAv,text,ts:Date.now()};
  addChat(vChat(m));appendMsg($('feed'),vChat(m),true,true);sendJSON(m);pushBoard();
 }
 function sendCmt(sid,text){
  text=cleanTxt(text,200);const s=subs.get(sid);if(!text||!s||!peer||!canSend())return;
  if(Date.now()>=s.end)return;
- const m={t:'cmt',sid,id:rid12(),uid:hex(myId),name:myName,av:myAv,text,ts:Date.now()};
+ const m={t:'cmt',sid,d:MYDEV,id:rid12(),uid:hex(myId),name:myName,av:myAv,text,ts:Date.now()};
  const c=vChat(m);c.sid=sid;addCmt(c);appendMsg($('subFeed'),c,true,true);sendJSON(m);pushBoard();topicsUI(true);
 }
 function createSub(title,dur){
@@ -3184,13 +3241,13 @@ function createSub(title,dur){
  const now=Date.now(),st=subState(now),me=hex(myId);
  if(st.next.length>=MAX_QUEUE)return 'The queue is full. Try again when a topic finishes.';
  if([...st.live,...st.next].filter(s=>s.uid===me).length>=MAX_MINE)return 'You already have '+MAX_MINE+' topics live or waiting.';
- const s={id:rid12(),uid:me,title,dur,created:now,name:myName,av:myAv};
+ const s={id:rid12(),uid:me,d:MYDEV,title,dur,created:now,name:myName,av:myAv};
  addSub(vSub(s));sendJSON({t:'sub',s});pushBoard();topicsUI(true);return '';
 }
 
 /* rendering: compact rows like a livestream chat */
 function msgEl(m,mine){
- const row=document.createElement('div');row.className='msg'+(mine?' me':'');
+ const row=document.createElement('div');row.className='msg'+(mine?' me':'');if(!mine&&m.uid)row.dataset.uid=m.uid;
  const a=document.createElement('span');a.className='mav';a.innerHTML=avSVG(m.av||'','');
  const b=document.createElement('span');b.className='mb';
  const n=document.createElement('span');n.className='mn';n.textContent=m.name;
@@ -3199,7 +3256,7 @@ function msgEl(m,mine){
 }
 function nearBottom(f){return f.scrollHeight-f.scrollTop-f.clientHeight<60}
 function appendMsg(f,m,scroll,mine){
- if(!f)return;const stick=nearBottom(f)||mine;const e=f.querySelector('.fempty');if(e)e.remove();
+ if(!f||hiddenDev(m.d))return;const stick=nearBottom(f)||mine;const e=f.querySelector('.fempty');if(e)e.remove();
  f.append(msgEl(m,m.uid===hex(myId||new Uint8Array(8))));
  while(f.children.length>200)f.firstChild.remove();
  if(stick)f.scrollTop=f.scrollHeight;else if(f.id==='feed')$('newMsg').hidden=false;
@@ -3208,7 +3265,7 @@ function sysLine(text){const f=$('feed');if(!f)return;const stick=nearBottom(f);
 function renderFeed(f,list){
  f.textContent='';
  if(!list.length){const d=document.createElement('div');d.className='fempty';d.textContent=f.id==='feed'?'No messages yet. Say g\'day!':'No comments yet. Be the first.';f.append(d);return}
- for(const m of list)f.append(msgEl(m,myId&&m.uid===hex(myId)));
+ for(const m of list)if(!hiddenDev(m.d))f.append(msgEl(m,myId&&m.uid===hex(myId)));
  f.scrollTop=f.scrollHeight;
 }
 const mmss=ms=>{ms=Math.max(0,ms);const s=Math.ceil(ms/1000),h=Math.floor(s/3600),m=Math.floor(s%3600/60),r=s%60;return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(r).padStart(2,'0')};
@@ -3216,13 +3273,14 @@ function subCard(s,now,live){
  const b=document.createElement('button');b.className='sub'+(live?' live':'');b.dataset.sid=s.id;
  const av=document.createElement('span');av.className='sav';av.innerHTML=avSVG(s.av,'');
  const tx=document.createElement('span');tx.className='stx';
- const ti=document.createElement('b');ti.textContent=s.title;
+ const hid=hiddenDev(s.d);if(hid)b.classList.add('hid');
+ const ti=document.createElement('b');ti.textContent=hid?'Hidden topic':s.title;
  const me=document.createElement('small');me.textContent=s.name+' · '+s.comments.length+(s.comments.length===1?' comment':' comments');
  tx.append(ti,me);
  const tm=document.createElement('span');tm.className='timer';tm.dataset.sid=s.id;tm.textContent=live?mmss(s.end-now):'in '+mmss(s.start-now);
  b.append(av,tx,tm);
  if(live){const bar=document.createElement('i');bar.className='sbar';bar.dataset.sid=s.id;bar.style.width=Math.max(0,100*(s.end-now)/(s.dur*60000))+'%';b.append(bar)}
- b.addEventListener('click',()=>openSub(s.id));
+ b.addEventListener('click',()=>{if(!hid)openSub(s.id)});
  return b;
 }
 let subSig='';
@@ -3270,8 +3328,10 @@ async function onMsg(_t,buf){
   if(plain[0]===3){try{mergeBoard(JSON.parse(new TextDecoder().decode(plain.subarray(13))))}catch(e){}return}
   let p=peers.get(id);const isNew=!p;if(!p){p={name:'',talk:false,last:0};peers.set(id,p)}
   p.last=Date.now();
-  if(plain[0]===1){if(privOn()&&!onPriv)return; /* channel is muted during a private chat */ p.lastAudio=Date.now();playFrame(p,plain.subarray(13));return}
+  if(plain[0]===1){if(privOn()&&!onPriv)return;if(silenced(id))return; /* channel is muted during a private chat */ p.lastAudio=Date.now();playFrame(p,plain.subarray(13));return}
   const m=JSON.parse(new TextDecoder().decode(plain.subarray(13)));if(!m||typeof m!=='object')return;
+  if(okDev(m.d)&&m.d!==MYDEV)p.dev=m.d;
+  if(m.t==='rep'){if(!onPriv&&okDev(m.tg)&&m.d===p.dev){onReport(m.tg,m.d);pushBoard()}return}
   if((m.t==='chat'||m.t==='sub'||m.t==='cmt')&&!onPriv){if(typeof m.name==='string')p.name=m.name.slice(0,20);if(typeof m.av==='string'&&AVMAP[m.av])p.av=m.av;onContent(m);return}
   if(p.jseq!==undefined&&s<=p.jseq)return; p.jseq=s; // ignore an older state message arriving late via another relay
   if(typeof m.name==='string')p.name=m.name.slice(0,20);
@@ -3279,8 +3339,8 @@ async function onMsg(_t,buf){
   if(typeof m.av==='string'&&AVMAP[m.av])p.av=m.av;
   if(typeof m.priv==='boolean')p.priv=m.priv;
   if(typeof m.t==='string'&&m.t.startsWith('pv_')){if(m.to===hex(myId))await onPrivMsg(id,m);render();return}
-  if(m.t==='hi'){if(!(privOn()&&priv.id===id))p.talk=!!m.talk;if(isNew)hello()}
-  else if(m.t==='talk'){const was=p.talk;p.talk=!!m.on;if(was!==p.talk)beep(p.talk?700:900,p.talk?900:500)}
+  if(m.t==='hi'){if(!(privOn()&&priv.id===id))p.talk=!!m.talk&&!silenced(id);if(isNew)hello()}
+  else if(m.t==='talk'){const was=p.talk;p.talk=!!m.on&&!silenced(id);if(was!==p.talk)beep(p.talk?700:900,p.talk?900:500)}
   else if(m.t==='bye'){privGone(id);peers.delete(id)}
   render();
  }catch(e){} // wrong channel key or junk: ignore
@@ -3533,12 +3593,15 @@ $('campQ').addEventListener('input',()=>{lob.q=$('campQ').value.trim().toLowerCa
 function campsUI(){
  const n=campCounts(),tot=Object.values(n).reduce((a,b)=>a+b,0),on=lob.clients.some(c=>c.connected);
  const oa=$('onAll');oa.className='onall'+(tot?' live':'');
- oa.lastChild.textContent=!online?'Offline':!on?'Checking…':tot?tot+' online':'Nobody on yet';
- const list=CAMPS.map((c,i)=>({...c,r:i+1,o:n[c.s]||0})).sort((x,y)=>(y.o>0)-(x.o>0)||x.r-y.r)
+ oa.lastChild.textContent=!online?'Offline':!on?'Checking…':tot?tot+' online':'Be the first on';
+ let my='';try{my=localStorage.getItem('wt-camp')||''}catch(e){}
+ const list=CAMPS.map((c,i)=>({...c,r:i+1,o:n[c.s]||0,my:c.s===my})).sort((x,y)=>(y.my-x.my)||(y.o>0)-(x.o>0)||x.r-y.r)
   .filter(c=>(lob.area==='All'||c.a===lob.area)&&(!lob.q||c.n.toLowerCase().includes(lob.q)||c.a.toLowerCase().includes(lob.q)));
  $('campNone').hidden=list.length>0;
- $('camps').innerHTML=list.map(c=>'<li><button class="camp" type="button" data-s="'+c.s+'"><span class="crank">'+c.r+'</span><span class="cinfo"><b>'+esc(c.n)+'</b><small>'+c.a+' · '+c.b.toLocaleString()+' beds</small></span><span class="cpill'+(c.o?' live':'')+'"><i></i>'+(c.o?c.o+' online':(on?'0 online':'–'))+'</span></button></li>').join('');
+ $('camps').innerHTML=list.map(c=>'<li><button class="camp" type="button" data-s="'+c.s+'"><span class="crank">'+c.r+'</span><span class="cinfo"><b>'+esc(c.n)+'</b><small>'+(c.my?'<em>Your camp</em> · ':'')+c.a+' · '+c.b.toLocaleString()+' beds</small></span><span class="cpill'+(c.o?' live':'')+'"><i></i>'+(c.o?c.o+' online':(on?'Quiet':'–'))+'</span></button></li>').join('');
 }
+for(const f of ['feed','subFeed'])$(f).addEventListener('click',e=>{const m=e.target.closest('.msg[data-uid]');if(m&&peers.has(m.dataset.uid))personSheet(m.dataset.uid)});
+blockedUI();
 $('camps').addEventListener('click',e=>{const b=e.target.closest('.camp');if(b)joinChannel(b.dataset.s)});
 campsUI();lobStart();
 
@@ -3551,7 +3614,7 @@ async function joinChannel(want){
  if(peer)leave();
  channel=want;myName=$('nm').value.trim().slice(0,20)||'Unit '+Math.floor(10+Math.random()*90);
  if(!channel){err.textContent='Enter a channel name.';err.hidden=false;return}
- if(!CAMPMAP[channel])$('ch').value=channel;$('fromLink').hidden=true;try{localStorage.setItem('wt-name',myName);if(!CAMPMAP[channel])localStorage.setItem('wt-ch',channel)}catch(e){}
+ if(CAMPMAP[channel]){try{localStorage.setItem('wt-camp',channel)}catch(e){}}else $('ch').value=channel;$('fromLink').hidden=true;try{localStorage.setItem('wt-name',myName);if(!CAMPMAP[channel])localStorage.setItem('wt-ch',channel)}catch(e){}
  if(stream)stream.getAudioTracks().forEach(t=>t.enabled=true);
  if(typeof mqtt==='undefined'){err.textContent='DeeDoo did not load properly. Refresh the page.';err.hidden=false;return}
  leaving=false;$('joinCard').hidden=true;$('onCard').hidden=false;$('ptt').disabled=false;
