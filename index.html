@@ -172,6 +172,37 @@ body.joined #joinCard{display:none}
 .blist{list-style:none;margin:8px 0 0;padding:0}.blist li{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:52px;border-top:1px solid #36393d}
 .btn.sm{width:auto;min-height:40px;padding:0 16px;margin:0}
 .cinfo em{font-style:normal;color:var(--body);font-weight:600}
+
+.msg.ment{background:#f5c51824;box-shadow:inset 3px 0 0 var(--body)}
+.mt .at{color:var(--body);font-weight:600}
+.rxs{display:flex;flex-wrap:wrap;gap:4px;margin-top:3px}.rxs:empty{display:none}
+.rxc{min-height:26px;padding:0 8px;border-radius:13px;border:1px solid #44484c;background:#2b2e31;color:var(--ink);font:600 12.5px Inter,sans-serif;cursor:pointer}
+.rxc.mine{border-color:var(--body);background:#f5c51826}
+.rxpick{display:flex;justify-content:center;gap:6px;margin-top:12px;flex-wrap:wrap}
+.rxpick button{width:48px;height:48px;border-radius:24px;border:1px solid #44484c;background:#2b2e31;font-size:24px;cursor:pointer}
+.rxpick button.mine{border-color:var(--body);background:#f5c51833}
+.atbox{display:flex;gap:6px;overflow-x:auto;padding:6px 8px 0;scrollbar-width:none}.atbox::-webkit-scrollbar{display:none}
+.atbox button{flex:none;min-height:34px;padding:0 12px;border-radius:17px;border:1px solid var(--body);background:none;color:var(--body);font:600 13px Inter,sans-serif;cursor:pointer}
+.msg.me[data-mid]{cursor:pointer}
+
+#shText{white-space:pre-line}
+.pf2{display:grid;grid-template-columns:1.4fr 1fr;gap:10px}
+select{width:100%;min-height:48px;padding:0 12px;border-radius:12px;border:1px solid #3a3d40;background:#121315;color:var(--ink);font:16px Inter,sans-serif;box-sizing:border-box}
+.frl{list-style:none;margin:6px 0 0;padding:0}.frl li+li{border-top:1px solid #36393d}
+.fr{display:flex;align-items:center;gap:12px;width:100%;min-height:58px;padding:6px 2px;border:0;background:none;color:var(--ink);text-align:left;font:inherit;cursor:pointer}
+.fra{width:38px;height:38px;flex:none}.fra svg{width:100%;height:100%;display:block}
+.frt{flex:1;min-width:0}.frt b{display:block;font-weight:600}.frt small{display:block;font-size:12.5px;color:var(--mute)}
+.frd{width:10px;height:10px;border-radius:50%;background:#5a5d61;flex:none}.frd.on{background:#3bd15a;box-shadow:0 0 8px #3bd15a}
+
+.dmu{min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:var(--red);color:#fff;font:700 12px/22px Inter,sans-serif;text-align:center;flex:none}
+#dmCard .frt small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#v-dm .feed{height:min(56vh,560px)}
+
+.pic{flex:none;width:38px;height:38px;border-radius:50%;border:0;background:none;color:var(--mute);cursor:pointer;padding:0}.pic svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linejoin:round;stroke-linecap:round}
+.mimg{display:block;max-width:min(220px,62vw);max-height:260px;border-radius:12px;margin:4px 0;cursor:zoom-in;background:#2b2e31}
+.viewer{position:fixed;inset:0;z-index:60;background:#000e;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:16px}
+.viewer img{max-width:100%;max-height:calc(100% - 80px);border-radius:12px;object-fit:contain}
+.viewer .btn{width:auto;padding:0 28px}
 .prow{display:flex;gap:8px}.prow input{flex:1}.prow .btn.go{width:auto;margin:0;min-height:48px;padding:0 22px}
 body.joined #campCard{display:none}
 .camphead{display:flex;align-items:center;justify-content:space-between;gap:10px}.camphead h2{margin:0}
@@ -342,10 +373,11 @@ body.joined main{padding-top:10px;padding-bottom:calc(86px + env(safe-area-inset
 .vbar .stage{width:46px;height:46px}
 .vch{font-size:15px}.vst{font-size:13.5px}
 .vbar .bezel{padding:4px}.vbar .ptt{width:60px;height:60px;box-shadow:0 4px 0 #0b0c0d,inset 0 2px 0 #ffffff1f}.vbar .ptt .micico{width:26px;height:26px}
-.ctrls{display:grid;grid-template-columns:1fr 1fr;gap:8px}.ctrls>*{height:44px;min-height:44px;box-sizing:border-box}
+.ctrls{display:grid;grid-template-columns:1fr 1.25fr auto;gap:8px}
+.chip2.again{gap:6px;padding:0 12px}.chip2.again svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}.chip2.again:disabled{opacity:.4;cursor:default}.chip2.again.playing{background:var(--body);color:var(--char);border-color:var(--body)}.ctrls>*{height:44px;min-height:44px;box-sizing:border-box}
 .chip2{display:flex;align-items:center;gap:9px;min-height:44px;padding:0 12px;border-radius:12px;border:1px solid #34373b;background:var(--char2);color:var(--ink);font:600 14px Inter,sans-serif;cursor:pointer;text-align:left}
 .chip2 b{font-weight:600}
-.chip2.ol{justify-content:space-between;cursor:default}
+.chip2.ol{justify-content:space-between;cursor:default;white-space:nowrap;gap:6px;padding:0 10px}
 .sw.sm{width:50px;height:30px;border-radius:15px}.sw.sm span{width:24px;height:24px;top:3px;left:3px}.sw.sm[aria-checked=true] span{left:23px}
 .qi{width:11px;height:11px}
 .crewrow{display:flex;align-items:center;gap:6px;min-height:44px}
@@ -422,6 +454,7 @@ body.joined main{padding-top:10px;padding-bottom:calc(86px + env(safe-area-inset
    <div class="ctrls whenOn">
     <button class="chip2" id="micChip"><span class="qi" id="micDot"></span><b id="micLbl">Mic off</b><small id="micSub" hidden></small></button>
     <div class="chip2 ol"><span>Open line</span><button class="sw sm" id="olSw" role="switch" aria-checked="false" aria-label="Open line"><span></span></button></div>
+    <button class="chip2 again" id="againBtn" disabled aria-label="Say again: replay the last thing said"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/></svg><span>Again</span></button>
    </div>
 
    <div class="crewrow whenOn">
@@ -437,7 +470,7 @@ body.joined main{padding-top:10px;padding-bottom:calc(86px + env(safe-area-inset
     <div class="chead"><b>Live chat</b><span class="cdot"></span></div>
     <div class="feed" id="feed"></div>
     <button class="newmsg" id="newMsg" hidden>New messages ↓</button>
-    <form class="composer" id="chatForm" autocomplete="off"><span class="cav" id="cav"></span><input id="chatIn" maxlength="200" placeholder="Say something…" enterkeyhint="send"><button class="send" aria-label="Send"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l16-8-6 16-2.5-6.5z"/></svg></button></form>
+    <div class="atbox" id="atBox" hidden></div><form class="composer" id="chatForm" autocomplete="off"><span class="cav" id="cav"></span><button type="button" class="pic" id="picBtn" aria-label="Send a photo"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-8 8"/></svg></button><input type="file" id="picIn" accept="image/*" hidden><input id="chatIn" maxlength="200" placeholder="Say something…" enterkeyhint="send"><button class="send" aria-label="Send"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l16-8-6 16-2.5-6.5z"/></svg></button></form>
    </section>
 
    <section class="card" id="joinCard">
@@ -489,8 +522,28 @@ body.joined main{padding-top:10px;padding-bottom:calc(86px + env(safe-area-inset
    </section>
   </section>
 
+ <section class="view" id="v-dm" hidden>
+   <button class="back" data-go="crew">‹ Crew</button>
+   <div class="subhead"><span class="sav" id="dmAv"></span><div class="subt"><h2 id="dmTitle"></h2><small id="dmSt"></small></div></div>
+   <section class="chatbox">
+    <div class="chead"><b>Private messages</b><span class="muted">Only you two can read these</span></div>
+    <div class="feed" id="dmFeed"></div>
+    <form class="composer" id="dmForm" autocomplete="off"><span class="cav" id="cav3"></span><input id="dmIn" maxlength="300" placeholder="Message…" enterkeyhint="send"><button class="send" aria-label="Send message"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l16-8-6 16-2.5-6.5z"/></svg></button></form>
+    <p class="ended" id="dmOff" hidden></p>
+   </section>
+  </section>
+
  <!-- CREW -->
  <section class="view" id="v-crew" hidden>
+  <section class="card" id="dmCard" hidden>
+   <h2>Messages</h2>
+   <ul class="frl" id="dmList"></ul>
+  </section>
+  <section class="card" id="frCard">
+   <h2>Friends</h2>
+   <p class="note tight" id="frNote">Tap someone on a channel, then <b>Add friend</b>. They show up here with where they are.</p>
+   <ul class="frl" id="frList"></ul>
+  </section>
   <div class="empty whenOff">
    <p class="ehead">Nobody here yet</p>
    <p class="note">Join a channel on the Live tab to see who's on it.</p>
@@ -524,6 +577,22 @@ body.joined main{padding-top:10px;padding-bottom:calc(86px + env(safe-area-inset
 
  <!-- ME -->
  <section class="view" id="v-me" hidden>
+  <section class="card" id="profCard">
+   <h2>Your profile</h2>
+   <p class="note tight">People see this when they tap you.</p>
+   <label for="pfBio">About you</label>
+   <input id="pfBio" maxlength="80" placeholder="e.g. Dump truck op, Cloudbreak, Perth local">
+   <label for="pfCamp">Home camp</label>
+   <select id="pfCamp"><option value="">Not set</option></select>
+   <div class="pf2">
+    <div><label for="pfSwing">Right now</label><select id="pfSwing"><option value="">Not set</option><option value="on">On swing</option><option value="off">Off swing (R&amp;R)</option><option value="no">Not FIFO</option></select></div>
+    <div><label for="pfRos">Roster</label><input id="pfRos" maxlength="8" placeholder="e.g. 2/1"></div>
+   </div>
+   <div class="sw-row" style="margin-top:14px">
+    <div><div class="sw-label">Show friends where I am</div><div class="note tight">People who add you as a friend see which camp you're on.</div></div>
+    <button class="sw" id="shareSw" role="switch" aria-checked="true" aria-label="Show friends where I am"><span></span></button>
+   </div>
+  </section>
   <section class="card" id="avCard">
    <h2>Your character</h2>
    <p class="note tight" id="avName"></p>
@@ -566,12 +635,13 @@ body.joined main{padding-top:10px;padding-bottom:calc(86px + env(safe-area-inset
  <div class="shbtns"><button class="btn go" type="submit">Start topic</button><button class="btn ghost" type="button" id="nsCancel">Cancel</button></div>
 </form></div>
 
+<div class="viewer" id="viewer" hidden role="dialog" aria-label="Photo"><img id="viewImg" alt="Photo from chat"><button class="btn ghost" id="viewClose">Close</button></div>
 <div class="sheet-bg" id="sheet" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="shTitle">
- <div class="shav" id="shAv"></div><h2 id="shTitle"></h2><p class="note" id="shText"></p><div class="shbtns" id="shBtns"></div>
+ <div class="shav" id="shAv"></div><h2 id="shTitle"></h2><p class="note" id="shText"></p><div id="shExtra"></div><div class="shbtns" id="shBtns"></div>
 </div></div>
 
 <nav class="tabs" aria-label="Sections">
- <button data-tab="radio" aria-current="page"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg><span>Live</span></button>
+ <button data-tab="radio" aria-current="page"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg><span>Live</span><b class="badge cnt" id="liveBadge" hidden></b></button>
  <button data-tab="topics"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg><span>Topics</span><b class="badge" id="topicBadge" hidden></b></button>
  <button data-tab="crew"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><circle cx="17" cy="9" r="2.6"/><path d="M16.5 14.2c2.9.2 5 2.3 5 5.3"/></svg><span>Crew</span><b class="badge cnt" id="crewBadge" hidden></b></button>
  <button data-tab="me"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg><span>Me</span></button>
@@ -2984,7 +3054,7 @@ function render(){
  {const now=Date.now(),txLive=talking||(openLine&&!!stream&&!!peer),rxOn=rxNames(now).length>0;$('bezel').className='bezel '+(!peer?'':txLive?'tx':rxOn?'rx':stream?'ready':'idle');}document.body.classList.toggle('private',privOn());
  if(privOn()){$('pvBar').hidden=false;$('pvTitle').textContent='Private with '+pname(priv.id);$('pvAv').innerHTML=avSVG(pav(priv.id),'sm')}else $('pvBar').hidden=true;
  {const lk=clients.filter(c=>c.connected).length;$('hdrCh').textContent=peer?(CAMPMAP[channel]?chLabel(channel):'CH '+chLabel(channel)):'Not on a channel';$('hdrDot').className='dot'+(peer?(lk?' on':' wait'):'');
-  const n=peers.size;$('crewBadge').hidden=!peer||!n;$('crewBadge').textContent=n;
+  const n=peers.size,du=typeof dmUnreadTotal==='function'?dmUnreadTotal():0;$('crewBadge').hidden=!du&&(!peer||!n);$('crewBadge').textContent=du||n;$('crewBadge').classList.toggle('cnt',!du);
   const live=talking||(openLine&&!!stream&&!!peer);$('micDot').className='qi'+(live?' live':stream?' on':'');
   $('micLbl').textContent=!stream?'Mic off':live?'Mic live':'Mic on';$('micSub').textContent=!stream?'Tap to turn on':openLine?'Open line is on':'Tap to turn off';}
  $('lcdCh').textContent=CAMPMAP[channel]?chLabel(channel):'CH '+(channel||'--').toUpperCase();
@@ -3031,7 +3101,7 @@ function publish(t,bytes){for(const c of clients)if(c.connected)try{c.publish(t,
 async function sendJSON(o){if(!key)return;publish(topic+'/c',await pack(2,new TextEncoder().encode(JSON.stringify(o))))}
 async function sendAudio(u8){if(!key)return;if(privOn()){const pv=priv;publish(pv.topic,await pack(1,u8,pv.key));return}publish(topic+'/a',await pack(1,u8))}
 async function sendTalk(on){const o={t:'talk',on,name:myName,av:myAv};if(privOn()){const pv=priv;publish(pv.topic,await pack(2,new TextEncoder().encode(JSON.stringify(o)),pv.key))}else sendJSON(o)}
-function hello(){sendJSON({t:'hi',d:MYDEV,name:myName,av:myAv,talk:talking&&!privOn(),open:openLine&&!!stream&&!privOn(),priv:privOn()})}
+function hello(){sendJSON({t:'hi',d:MYDEV,pf:prof,k:dmKP?dmKP.pub:undefined,name:myName,av:myAv,talk:talking&&!privOn(),open:openLine&&!!stream&&!privOn(),priv:privOn()})}
 function pickAudio(){
  if(audioSub&&audioSub.connected&&clients.includes(audioSub))return;
  const old=audioSub;audioSub=clients.find(c=>c.connected)||null;
@@ -3073,15 +3143,19 @@ function blockDev(d,name){if(!okDev(d))return;blocked[d]=name||'Someone';saveBlo
 function block(id){const d=devOf(id);if(!d)return;blocked[d]=pname(id);saveBlocks();const p=peers.get(id);if(p)p.talk=false;
  if(priv&&priv.id===id){if(priv.st==='active')endPrivate(true);else privGone(id)}refreshContent()}
 function unblock(d){delete blocked[d];saveBlocks();refreshContent()}
+let msgTapMid=null;
 function personSheet(id){
- if(!peers.has(id)||!peer)return;
+ if(!peers.has(id)||!peer)return;const tmid=msgTapMid;msgTapMid=null;
  const n=pname(id),d=devOf(id),isM=muted.has(id),isB=!!blocked[d],cm=chanMuted(d),pv=privOn()&&priv.id===id,btns=[];
  if(pv||!silenced(id))btns.push({label:pv?'End private chat':'Talk privately',cls:'go',fn:()=>onRowTap(id)});
+ if(d&&!silenced(id)&&peers.get(id).pk)btns.push({label:'Message',fn:()=>openDm(d,n,pav(id))});
  btns.push({label:isM?'Unmute their voice':'Mute their voice',fn:()=>{if(isM)muted.delete(id);else{muted.add(id);const p=peers.get(id);if(p)p.talk=false}render()}});
+ if(d&&!isB)btns.push(friends[d]?{label:'Remove friend',fn:()=>dropFriend(d)}:{label:'Add friend',fn:()=>{addFriend(d,n,pav(id));showSheet({av:pav(id),title:n+' added',text:'They\'re in your Friends list on the Crew tab, with where they are.'})}});
  if(d)btns.push({label:isB?'Unblock':'Block',fn:()=>isB?unblock(d):block(id)});
  if(d&&!reports.get(d)?.has(MYDEV))btns.push({label:'Report',cls:'ghost warn',fn:()=>reportSheet(id)});
  btns.push({label:'Close',cls:'ghost'});
- showSheet({av:pav(id),title:n,text:cm?'Muted for everyone after people on the channel reported them.':isB?'Blocked. You won\'t hear them or see their messages.':isM?'Muted. You won\'t hear their voice, but you\'ll still see their messages.':'',buttons:btns});
+ const pl=profLine(peers.get(id).pf);
+ showSheet({av:pav(id),title:n,extra:tmid?rxRow(tmid):null,text:cm?'Muted for everyone after people on the channel reported them.':isB?'Blocked. You won\'t hear them or see their messages.':isM?'Muted. You won\'t hear their voice, but you\'ll still see their messages.':pl,buttons:btns});
 }
 function reportSheet(id){
  const n=pname(id),d=devOf(id);
@@ -3089,17 +3163,22 @@ function reportSheet(id){
   buttons:[{label:'Report and block',cls:'go warnfill',fn:()=>{const hit=addReport(d,MYDEV);sendJSON({t:'rep',tg:d,d:MYDEV});pushBoard();block(id);if(hit)sysLine(n+' was muted by the channel after reports.');showSheet({title:'Thanks, reported',text:n+' is blocked for you. If others report them too, they\'ll be muted for everyone.'})}},{label:'Cancel'}]});
 }
 function offSheet(d,name,av){
+ const tmid=msgTapMid;msgTapMid=null;
  const isB=!!blocked[d],btns=[{label:isB?'Unblock':'Block',fn:()=>isB?unblock(d):blockDev(d,name)}];
  if(!reports.get(d)?.has(MYDEV))btns.push({label:'Report',cls:'ghost warn',fn:()=>showSheet({av,title:'Report '+name+'?',text:'Use this for abuse, threats, harassment or spam. If '+repLimit()+' people on this channel report the same person, they\'re muted and hidden for everyone. Reporting also blocks them for you.',
   buttons:[{label:'Report and block',cls:'go warnfill',fn:()=>{addReport(d,MYDEV);sendJSON({t:'rep',tg:d,d:MYDEV});pushBoard();blockDev(d,name);showSheet({title:'Thanks, reported',text:name+' is blocked for you.'})}},{label:'Cancel'}]})});
  btns.push({label:'Close',cls:'ghost'});
- showSheet({av,title:name,text:(isB?'Blocked. ':'')+'Not on the channel right now, so you can\'t chat privately.',buttons:btns});
+ showSheet({av,title:name,extra:tmid?rxRow(tmid):null,text:(isB?'Blocked. ':'')+'Not on the channel right now, so you can\'t chat privately.',buttons:btns});
 }
 function msgTap(el){
- if(!peer)return;const id=el.dataset.uid,d=el.dataset.d;
+ if(!peer)return;const mid=el.dataset.mid;
+ if(el.classList.contains('me')){if(mid)showSheet({title:'React to your message',extra:rxRow(mid),buttons:[{label:'Close'}]});return}
+ const id=el.dataset.uid,d=el.dataset.d;msgTapMid=mid;
  if(id&&peers.has(id)){personSheet(id);return}
  const e=d&&[...peers].find(([,p])=>p.dev===d);if(e){personSheet(e[0]);return}
  if(okDev(d)&&d!==MYDEV)offSheet(d,el.dataset.n||'Someone',el.dataset.av||'');
+ else if(mid)showSheet({title:el.dataset.n||'Message',extra:rxRow(mid),buttons:[{label:'Close'}]});
+ msgTapMid=null;
 }
 function blockedUI(){
  const ul=$('blockList'),ks=Object.keys(blocked);$('blockCard').hidden=!ks.length;ul.textContent='';
@@ -3110,7 +3189,8 @@ const pname=id=>{const p=peers.get(id);return (p&&p.name)||'Someone'},pav=id=>{c
 
 function showSheet(o){
  $('shAv').innerHTML=o.av!==undefined?avSVG(o.av,o.ring?'talk':'idle'):'';$('shAv').hidden=o.av===undefined;
- $('shTitle').textContent=o.title;$('shText').textContent=o.text||'';
+ $('shTitle').textContent=o.title;$('shText').textContent=o.text||'';$('shText').hidden=!o.text;
+ const ex=$('shExtra');ex.textContent='';if(o.extra)ex.append(o.extra);
  const bx=$('shBtns');bx.textContent='';
  for(const b of o.buttons||[{label:'OK'}]){const el=document.createElement('button');el.className='btn '+(b.cls||'ghost');el.textContent=b.label;el.addEventListener('click',()=>{closeSheet();b.fn&&b.fn()});bx.append(el)}
  $('sheet').hidden=false;const f=bx.querySelector('.go')||bx.firstChild;f&&f.focus();
@@ -3192,6 +3272,122 @@ async function onPrivMsg(id,m){ // control messages addressed to me
 }
 function privGone(id){if(priv&&priv.id===id){if(priv.st==='active')endPrivate(false,pname(id)+' left the channel');else{const r=priv.st==='ringing';ring(false);clearTimeout(priv.t);priv=null;if(r)closeSheet();render()}}}
 
+
+
+/* ---------- private text messages ----------
+   Each phone makes a key pair when DeeDoo opens and shares the public half with the channel.
+   A message is locked with a key only the two phones can work out, then sent through the channel. */
+let dmKP=null,dmWith=null,dms={},dmUnread={};
+newKP().then(k=>{dmKP=k;if(peer)hello()}).catch(()=>{});
+try{dms=JSON.parse(localStorage.getItem('wt-dm')||'{}')||{}}catch(e){}
+try{dmUnread=JSON.parse(localStorage.getItem('wt-dmu')||'{}')||{}}catch(e){}
+function saveDms(){try{localStorage.setItem('wt-dm',JSON.stringify(dms));localStorage.setItem('wt-dmu',JSON.stringify(dmUnread))}catch(e){}}
+async function dmKeyFor(p){if(!dmKP||!p.pk)return null;if(p.dmKeyPk!==p.pk){p.dmKey=await deriveKey(dmKP.kp,p.pk,'deedoo-dm');p.dmKeyPk=p.pk}return p.dmKey}
+function dmPeer(d){return [...peers].find(([,p])=>p.dev===d)}
+function dmStore(d,m,name,av){const l=dms[d]||(dms[d]={name:'',av:'',msgs:[]});if(name)l.name=name;if(av!==undefined&&av)l.av=av;if(l.msgs.some(x=>x.id===m.id))return false;l.msgs.push(m);if(l.msgs.length>80)l.msgs.splice(0,l.msgs.length-80);saveDms();return true}
+async function sendDm(text){
+ text=cleanTxt(text,300);if(!text||!dmWith||!canSend())return;const e=dmPeer(dmWith);if(!e)return dmView();
+ const [id,p]=e,k=await dmKeyFor(p);if(!k)return;
+ const m={id:rid12(),me:1,text,ts:Date.now()},iv=crypto.getRandomValues(new Uint8Array(12));
+ const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},k,new TextEncoder().encode(JSON.stringify({id:m.id,text,ts:m.ts}))));
+ const all=new Uint8Array(12+ct.length);all.set(iv);all.set(ct,12);
+ sendJSON({t:'dm',to:id,d:MYDEV,c:b64(all)});dmStore(dmWith,m,p.name,p.av);dmAppend(m,true);dmListUI();
+}
+async function onDm(id,p,m){
+ if(m.to!==hex(myId)||typeof m.c!=='string'||m.c.length>2000||!p.dev||silenced(id))return;
+ const k=await dmKeyFor(p);if(!k)return;
+ let o;try{const all=ub64(m.c);o=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:all.slice(0,12)},k,all.slice(12))))}catch(e){return}
+ if(!o||!okId(o.id)||typeof o.text!=='string')return;
+ const msg={id:o.id,text:cleanTxt(o.text,300),ts:Math.min(+o.ts||Date.now(),Date.now())};
+ if(!dmStore(p.dev,msg,p.name,p.av))return;
+ const open=dmWith===p.dev&&!$('v-dm').hidden&&!document.hidden;
+ if(open)dmAppend(msg,true);else{dmUnread[p.dev]=(dmUnread[p.dev]||0)+1;saveDms();beep(990,1320);try{navigator.vibrate&&navigator.vibrate(150)}catch(e){}notifyBg('Message from '+(p.name||'Someone'),msg.text)}
+ dmListUI();render();
+}
+function dmEl(m,name,av){return msgEl({id:m.id,uid:'',name:m.me?myName:name,av:m.me?myAv:av,text:m.text},!!m.me)}
+function dmAppend(m,scroll){const f=$('dmFeed'),l=dms[dmWith];if(!f||!l)return;const e=f.querySelector('.fempty');if(e)e.remove();const el=dmEl(m,l.name,l.av);el.removeAttribute('role');el.removeAttribute('tabindex');el.querySelector('.rxs')?.remove();f.append(el);if(scroll)f.scrollTop=f.scrollHeight}
+function openDm(d,name,av){if(!okDev(d))return;if(!dms[d])dms[d]={name:name||'Someone',av:av||'',msgs:[]};dmWith=d;delete dmUnread[d];saveDms();goTab('dm');dmView();dmListUI();render()}
+function dmView(){
+ const l=dms[dmWith];if(!l)return;const e=dmPeer(dmWith),p=e&&e[1];if(p){l.name=p.name||l.name;l.av=p.av||l.av}
+ $('dmAv').innerHTML=avSVG(l.av,'');$('dmTitle').textContent=l.name;$('cav3').innerHTML=avSVG(myAv,'');
+ const can=!!(p&&p.pk&&dmKP&&!silenced(e[0]));
+ $('dmSt').textContent=can?'On this channel now':'Not on this channel';$('dmForm').hidden=!can;$('dmOff').hidden=can;
+ $('dmOff').textContent=blocked[dmWith]?'You\'ve blocked them.':'You can message when you\'re both on the same channel.';
+ const f=$('dmFeed');f.textContent='';
+ if(!l.msgs.length){const d=document.createElement('div');d.className='fempty';d.textContent='No messages yet. Say g\'day!';f.append(d)}
+ for(const m of l.msgs)dmAppend(m,false);f.scrollTop=f.scrollHeight;
+}
+function dmListUI(){
+ const ks=Object.keys(dms).filter(d=>dms[d].msgs.length&&!blocked[d]).sort((a,b)=>(dms[b].msgs.at(-1).ts)-(dms[a].msgs.at(-1).ts));
+ $('dmCard').hidden=!ks.length;const ul=$('dmList');ul.textContent='';
+ for(const d of ks.slice(0,20)){const l=dms[d],last=l.msgs.at(-1),u=dmUnread[d]||0;const li=document.createElement('li');const b=document.createElement('button');b.type='button';b.className='fr';
+  const a=document.createElement('span');a.className='fra';a.innerHTML=avSVG(l.av,'sm');const t=document.createElement('span');t.className='frt';
+  const nm=document.createElement('b');nm.textContent=l.name;const st=document.createElement('small');st.textContent=(last.me?'You: ':'')+last.text;
+  t.append(nm,st);b.append(a,t);if(u){const n=document.createElement('span');n.className='dmu';n.textContent=u;b.append(n)}
+  b.addEventListener('click',()=>openDm(d,l.name,l.av));li.append(b);ul.append(li)}
+}
+function dmUnreadTotal(){let n=0;for(const d in dmUnread)if(!blocked[d])n+=dmUnread[d];return n}
+$('dmForm').addEventListener('submit',e=>{e.preventDefault();sendDm($('dmIn').value);$('dmIn').value=''});
+dmListUI();
+
+
+/* ---------- photos in chat: shrunk on the phone to about 50 KB before sending ---------- */
+let lastPic=0;
+async function shrinkPhoto(file){
+ const url=URL.createObjectURL(file);try{
+  const img=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=url});
+  let w=img.naturalWidth,h=img.naturalHeight;const k=Math.min(1,720/Math.max(w,h));w=Math.round(w*k);h=Math.round(h*k);
+  const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(img,0,0,w,h);
+  for(const q of [0.6,0.45,0.3]){const d=c.toDataURL('image/jpeg',q);if(d.length<140000)return d}
+  return null}finally{URL.revokeObjectURL(url)}
+}
+async function sendPhoto(file){
+ if(!peer||!file)return;if(Date.now()-lastPic<5000){sysLine('Wait a few seconds between photos.');return}
+ let img=null;try{img=await shrinkPhoto(file)}catch(e){}
+ if(!img){sysLine('That photo couldn\'t be sent. Try another.');return}
+ lastPic=Date.now();const text=cleanTxt($('chatIn').value,200);$('chatIn').value='';
+ const m={t:'chat',d:MYDEV,id:rid12(),uid:hex(myId),name:myName,av:myAv,text,img,ts:Date.now()};
+ const c=vChat(m);addChat(c);appendMsg($('feed'),c,true,true);sendJSON(m);pushBoard();
+}
+$('picBtn').addEventListener('click',()=>{if(peer)$('picIn').click()});
+$('picIn').addEventListener('change',()=>{const f=$('picIn').files[0];$('picIn').value='';if(f)sendPhoto(f)});
+function viewPhoto(src){$('viewImg').src=src;$('viewer').hidden=false;$('viewClose').focus()}
+$('viewClose').addEventListener('click',()=>{$('viewer').hidden=true;$('viewImg').removeAttribute('src')});
+$('viewer').addEventListener('click',e=>{if(e.target===$('viewer'))$('viewClose').click()});
+
+/* ---------- reactions, @mentions, unread ---------- */
+const RX=['👍','😂','❤️','😮','🔥','🤙'],rxs=new Map();
+const normName=x=>String(x||'').replace(/\s+/g,'').toLowerCase();
+function mentionsMe(text){if(!myName)return false;const me=normName(myName);return (String(text).match(/@[^\s@.,!?]+/g)||[]).some(t=>normName(t.slice(1))===me)}
+function fillText(el,text){ // @names get highlighted; everything stays plain text
+ const parts=String(text).split(/(@[^\s@.,!?]+)/g);
+ for(const x of parts){if(!x)continue;if(x[0]==='@'){const sp=document.createElement('span');sp.className='at';sp.textContent=x;el.append(sp)}else el.append(document.createTextNode(x))}
+}
+function rxCount(mid){const m=rxs.get(mid),out=[];if(!m)return out;for(const e of RX){const set=m.get(e);if(!set)continue;const n=[...set].filter(d=>!hiddenDev(d)).length;if(n)out.push([e,n,set.has(MYDEV)])}return out}
+function rxFill(el,mid){el.textContent='';for(const [e,n,mine] of rxCount(mid)){const b=document.createElement('button');b.type='button';b.className='rxc'+(mine?' mine':'');b.dataset.e=e;b.textContent=e+' '+n;b.setAttribute('aria-label',e+' '+n+(mine?', including you':''));el.append(b)}}
+function rxRefresh(mid){for(const el of document.querySelectorAll('.msg[data-mid="'+mid+'"] .rxs'))rxFill(el,mid)}
+function applyRx(mid,e,dev,on){if(!okId(mid)||!RX.includes(e)||!okDev(dev))return false;let m=rxs.get(mid);if(!m){m=new Map();rxs.set(mid,m)}let set=m.get(e);if(!set){set=new Set();m.set(e,set)}
+ const had=set.has(dev);if(on&&!had)set.add(dev);else if(!on&&had)set.delete(dev);else return false;return true}
+function react(mid,e){if(!peer)return;const on=!(rxs.get(mid)?.get(e)?.has(MYDEV));if(applyRx(mid,e,MYDEV,on)){rxRefresh(mid);sendJSON({t:'rx',mid,e,on,d:MYDEV});pushBoard()}}
+function rxRow(mid){const w=document.createElement('div');w.className='rxpick';for(const e of RX){const b=document.createElement('button');b.type='button';b.textContent=e;b.setAttribute('aria-label','React '+e);
+ if(rxs.get(mid)?.get(e)?.has(MYDEV))b.classList.add('mine');b.addEventListener('click',()=>{closeSheet();react(mid,e)});w.append(b)}return w}
+let unread=0,unreadMe=0;
+function onLive(){return !document.hidden&&!$('v-radio').hidden}
+function bumpUnread(m){if(onLive()&&nearBottom($('feed')))return;unread++;if(mentionsMe(m.text))unreadMe++;unreadUI()}
+function unreadUI(){const b=$('liveBadge');b.hidden=!unread;b.textContent=unread>99?'99+':unread;b.classList.toggle('cnt',!unreadMe);document.title=(unread?'('+unread+') ':'')+'DeeDoo'}
+function clearUnread(){if(!onLive())return;unread=unreadMe=0;unreadUI()}
+document.addEventListener('visibilitychange',clearUnread);
+function mentionAlert(m){beep(1100,1500);setTimeout(()=>beep(1100,1500),180);try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}notifyBg(m.name+' mentioned you',m.text)}
+/* @ suggestions while typing */
+function atSuggest(){
+ const inp=$('chatIn'),box=$('atBox'),m=inp.value.slice(0,inp.selectionStart||inp.value.length).match(/@([^\s@]*)$/);
+ box.textContent='';if(!m||!peer){box.hidden=true;return}
+ const q=normName(m[1]),names=[...new Set([...peers.values()].filter(p=>p.name&&!hiddenDev(p.dev)).map(p=>p.name))].filter(n=>normName(n).startsWith(q)).slice(0,5);
+ box.hidden=!names.length;
+ for(const n of names){const b=document.createElement('button');b.type='button';b.textContent='@'+n;b.addEventListener('mousedown',e=>e.preventDefault());
+  b.addEventListener('click',()=>{const pos=inp.selectionStart||inp.value.length,before=inp.value.slice(0,pos).replace(/@([^\s@]*)$/,'@'+n.replace(/\s+/g,'')+' ');inp.value=before+inp.value.slice(pos);inp.focus();inp.setSelectionRange(before.length,before.length);box.hidden=true});box.append(b)}
+}
+
 /* ---------- live chat + timed topics ----------
    Messages travel encrypted like the voice. A short "board" (recent chat + topics) is left on the relay,
    so anyone who joins later still sees what's going on. */
@@ -3210,11 +3406,13 @@ function subState(now){const l=schedule();return {live:l.filter(s=>s.start<=now&
 function addChat(m){if(seenIds.has(m.id))return false;seenIds.add(m.id);chat.push(m);chat.sort((a,b)=>a.ts-b.ts);if(chat.length>200)chat.splice(0,chat.length-200);return true}
 function addSub(s){if(subs.has(s.id))return false;s.comments=s.comments||[];subs.set(s.id,s);return true}
 function addCmt(c){const s=subs.get(c.sid);if(!s||seenIds.has(c.id))return false;seenIds.add(c.id);s.comments.push(c);s.comments.sort((a,b)=>a.ts-b.ts);if(s.comments.length>200)s.comments.splice(0,s.comments.length-200);return true}
-function vChat(m){return okId(m.id)&&typeof m.text==='string'&&m.text.trim()?{id:m.id,uid:String(m.uid||'').slice(0,16),d:okDev(m.d)?m.d:'',name:cleanTxt(m.name,20)||'Someone',av:AVMAP[m.av]?m.av:'',text:cleanTxt(m.text,200),ts:+m.ts||Date.now()}:null}
+const okImg=x=>typeof x==='string'&&x.length<150000&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(x);
+function vChat(m){return okId(m.id)&&typeof m.text==='string'&&(m.text.trim()||okImg(m.img))?{img:okImg(m.img)?m.img:'',id:m.id,uid:String(m.uid||'').slice(0,16),d:okDev(m.d)?m.d:'',name:cleanTxt(m.name,20)||'Someone',av:AVMAP[m.av]?m.av:'',text:cleanTxt(m.text,200),ts:+m.ts||Date.now()}:null}
 function vSub(s){return s&&okId(s.id)&&typeof s.title==='string'&&s.title.trim()&&DURS.includes(+s.dur)?{id:s.id,uid:String(s.uid||'').slice(0,16),d:okDev(s.d)?s.d:'',title:cleanTxt(s.title,80),dur:+s.dur,created:Math.min(+s.created||Date.now(),Date.now()+60000),name:cleanTxt(s.name,20)||'Someone',av:AVMAP[s.av]?s.av:'',comments:[]}:null}
 function onContent(m){
  let ch=false;
- if(m.t==='chat'){const c=vChat(m);if(c&&addChat(c)){appendMsg($('feed'),c,true);ch=true}}
+ if(m.t==='chat'){const c=vChat(m);if(c&&addChat(c)){appendMsg($('feed'),c,true);ch=true;if(!hiddenDev(c.d)){bumpUnread(c);if(mentionsMe(c.text))mentionAlert(c)}}}
+ else if(m.t==='rx'){if(m.d===MYDEV)return false;if(applyRx(m.mid,m.e,m.d,!!m.on))rxRefresh(m.mid)}
  else if(m.t==='sub'){const s=vSub(m.s);if(s&&addSub(s)){ch=true;topicsUI(true);sysLine('New topic: '+s.title)}}
  else if(m.t==='cmt'){const c=vChat(m);if(c&&okId(m.sid)){c.sid=m.sid;if(addCmt(c)){if(curSub===m.sid)appendMsg($('subFeed'),c,true);topicsUI(true)}}}
  return ch;
@@ -3223,6 +3421,7 @@ function mergeBoard(b){
  if(!b||typeof b!=='object')return;
  let any=false;
  for(const x of (Array.isArray(b.rep)?b.rep:[]).slice(-60))if(Array.isArray(x)&&addReport(x[0],x[1]))any=true;
+ for(const x of (Array.isArray(b.rx)?b.rx:[]).slice(-400))if(Array.isArray(x)&&applyRx(x[0],x[1],x[2],true))any=true;
  for(const s of (Array.isArray(b.subs)?b.subs:[]).slice(0,30)){const v=vSub(s);if(!v)continue;if(addSub(v))any=true;
   for(const c of (Array.isArray(s.comments)?s.comments:[]).slice(-60)){const vc=vChat(c);if(vc){vc.sid=v.id;if(addCmt(vc))any=true}}}
  for(const m of (Array.isArray(b.chat)?b.chat:[]).slice(-80)){const c=vChat(m);if(c&&addChat(c))any=true}
@@ -3233,7 +3432,9 @@ function pushBoard(){ // left on the relay (retained) so latecomers catch up
   if(!key)return;const now=Date.now();
   const sb=[...subs.values()].filter(s=>(s.end||now+1)>now-60000).slice(-12).map(s=>({id:s.id,uid:s.uid,d:s.d,title:s.title,dur:s.dur,created:s.created,name:s.name,av:s.av,comments:s.comments.slice(-30).map(c=>({id:c.id,uid:c.uid,d:c.d,name:c.name,av:c.av,text:c.text,ts:c.ts}))}));
   const rep=[];for(const [tg,x] of reports)for(const by of x)rep.push([tg,by]);
-  const body={rep:rep.slice(-60),chat:chat.slice(-50).map(c=>({id:c.id,uid:c.uid,d:c.d,name:c.name,av:c.av,text:c.text,ts:c.ts})),subs:sb};
+  const rxl=[],keep=new Set(chat.slice(-50).map(c=>c.id));for(const s of subs.values())for(const c of s.comments.slice(-30))keep.add(c.id);
+  for(const [mid,m] of rxs)if(keep.has(mid))for(const [e,set] of m)for(const d of set)rxl.push([mid,e,d]);
+  const body={rx:rxl.slice(-400),rep:rep.slice(-60),chat:chat.slice(-50).map(c=>({id:c.id,uid:c.uid,d:c.d,name:c.name,av:c.av,text:c.img?(c.text?c.text+' 📷':'📷 Sent a photo'):c.text,ts:c.ts})),subs:sb};
   const pk=await pack(3,new TextEncoder().encode(JSON.stringify(body)));
   for(const c of clients)if(c.connected)try{c.publish(topic+'/b',pk,{qos:0,retain:true})}catch(e){}
  },1500);
@@ -3265,8 +3466,12 @@ function msgEl(m,mine){
  const a=document.createElement('span');a.className='mav';a.innerHTML=avSVG(m.av||'','');
  const b=document.createElement('span');b.className='mb';
  const n=document.createElement('span');n.className='mn';n.textContent=m.name;
- const t=document.createElement('span');t.className='mt';t.textContent=m.text;
- b.append(n,t);row.append(a,b);return row;
+ const t=document.createElement('span');t.className='mt';fillText(t,m.text);
+ if(m.img){const im=document.createElement('img');im.className='mimg';im.src=m.img;im.alt='Photo from '+m.name;im.loading='lazy';t.prepend(im)}
+ if(mentionsMe(m.text)&&!mine)row.classList.add('ment');
+ row.dataset.mid=m.id;if(mine){row.tabIndex=0;row.setAttribute('role','button');row.setAttribute('aria-label','React to your message')}
+ const rx=document.createElement('span');rx.className='rxs';rxFill(rx,m.id);
+ b.append(n,t,rx);row.append(a,b);return row;
 }
 function nearBottom(f){return f.scrollHeight-f.scrollTop-f.clientHeight<60}
 function appendMsg(f,m,scroll,mine){
@@ -3346,12 +3551,15 @@ async function onMsg(_t,buf){
   const m=JSON.parse(new TextDecoder().decode(plain.subarray(13)));if(!m||typeof m!=='object')return;
   if(okDev(m.d)&&m.d!==MYDEV)p.dev=m.d;
   if(m.t==='rep'){if(!onPriv&&okDev(m.tg)&&m.d===p.dev){onReport(m.tg,m.d);pushBoard()}return}
-  if((m.t==='chat'||m.t==='sub'||m.t==='cmt')&&!onPriv){if(typeof m.name==='string')p.name=m.name.slice(0,20);if(typeof m.av==='string'&&AVMAP[m.av])p.av=m.av;onContent(m);return}
+  if(m.t==='dm'){if(!onPriv&&okDev(m.d)&&m.d===p.dev)await onDm(id,p,m);return}
+  if((m.t==='chat'||m.t==='sub'||m.t==='cmt'||m.t==='rx')&&!onPriv){if(m.t==='rx'&&m.d!==p.dev)return;if(typeof m.name==='string')p.name=m.name.slice(0,20);if(typeof m.av==='string'&&AVMAP[m.av])p.av=m.av;onContent(m);return}
   if(p.jseq!==undefined&&s<=p.jseq)return; p.jseq=s; // ignore an older state message arriving late via another relay
   if(typeof m.name==='string')p.name=m.name.slice(0,20);
   if(typeof m.open==='boolean')p.open=m.open;
   if(typeof m.av==='string'&&AVMAP[m.av])p.av=m.av;
   if(typeof m.priv==='boolean')p.priv=m.priv;
+  if(m.pf){const v=vProf(m.pf);if(v)p.pf=v}
+  if(typeof m.k==='string'&&m.k.length<200)p.pk=m.k;
   if(typeof m.t==='string'&&m.t.startsWith('pv_')){if(m.to===hex(myId))await onPrivMsg(id,m);render();return}
   if(m.t==='hi'){if(!(privOn()&&priv.id===id))p.talk=!!m.talk&&!silenced(id);if(isNew)hello()}
   else if(m.t==='talk'){const was=p.talk;p.talk=!!m.on&&!silenced(id);if(was!==p.talk)beep(p.talk?700:900,p.talk?900:500)}
@@ -3388,8 +3596,29 @@ function adpcmDec(u8){
  return out;
 }
 
+/* say again: keep the last few things people said, so you can replay one you missed */
+const clips=[];let againSrc=null;
+function keepClip(p,u8){
+ const now=Date.now();let c=p.clip;
+ if(!c||now-c.last>1200){c=p.clip={name:p.name||'Someone',av:p.av||'',start:now,last:now,frames:[]};clips.push(c);if(clips.length>5)clips.shift()}
+ c.last=now;c.frames.push(u8.slice());if(c.frames.length>334)c.frames.shift(); // up to 20 s each
+ againUI();
+}
+function againUI(){const b=$('againBtn');if(!b)return;const c=clips.filter(x=>x.frames.length>4).pop();b.disabled=!c||!peer;b.title=c?'Replay '+c.name:'Nothing to replay yet'}
+function sayAgain(){
+ const b=$('againBtn');if(againSrc){try{againSrc.stop()}catch(e){}return}
+ const c=clips.filter(x=>x.frames.length>4).pop();if(!c||!actx)return;
+ const pcs=c.frames.map(adpcmDec),n=pcs.reduce((a,x)=>a+x.length,0),outRate=actx.sampleRate,outN=Math.round(n*outRate/RATE);
+ const all=new Float32Array(n);let o=0;for(const x of pcs){all.set(x,o);o+=x.length}
+ const buf=actx.createBuffer(1,outN,outRate),d=buf.getChannelData(0);
+ for(let i=0;i<outN;i++){const x=i*RATE/outRate,j=x|0,f=x-j,a=all[j],q=all[Math.min(n-1,j+1)];d[i]=a+(q-a)*f}
+ playAll();const src=actx.createBufferSource();src.buffer=buf;const g=actx.createGain();g.gain.value=1;src.connect(g);g.connect(actx.destination);src.start();
+ againSrc=src;b.classList.add('playing');b.querySelector('span').textContent=c.name.slice(0,10);
+ src.onended=()=>{againSrc=null;b.classList.remove('playing');b.querySelector('span').textContent='Again'};
+}
 function playFrame(p,u8){
  if(!actx||u8.length<4)return;
+ if(!privOn())keepClip(p,u8);
  const pcm=adpcmDec(u8),n=pcm.length,outRate=actx.sampleRate,outN=Math.round(n*outRate/RATE);
  const buf=actx.createBuffer(1,outN,outRate),d=buf.getChannelData(0);
  let peak=0;
@@ -3457,6 +3686,7 @@ function startCarrier(){ // an almost-silent hiss (about -70 dB) keeps the phone
 function stopCarrier(){try{carrier&&carrier.stop()}catch(e){}carrier=null}
 function netStop(){
  if(priv)endPrivate(true);
+ clips.length=0;againUI();
  stopCarrier();
  clearInterval(hbT);clearInterval(sweepT);
  const cs=clients;clients=[];
@@ -3575,8 +3805,8 @@ const LOBBY='deedoo/v1/lobby';
 const esc=t=>String(t).replace(/[&<>"']/g,ch=>'&#'+ch.charCodeAt(0)+';');
 const lob={clients:[],seen:new Map(),lastAns:0,myLid:hex(crypto.getRandomValues(new Uint8Array(6))),area:'All',q:''};
 function lobPub(o){const m=JSON.stringify(o);for(const c of lob.clients)if(c.connected)try{c.publish(LOBBY,m,{qos:0})}catch(e){}}
-function lobAnnounce(){if(peer&&CAMPMAP[channel]){lob.lastAns=Date.now();lobPub({i:lob.myLid,c:channel})}}
-function lobLeave(){lobPub({i:lob.myLid,c:''});lob.seen.delete(lob.myLid);campsUI()}
+function lobAnnounce(){const c=peer&&CAMPMAP[channel]?channel:'';if(!c&&!shareLoc)return;lob.lastAns=Date.now();const m={i:lob.myLid,c};if(shareLoc)m.d=MYDEV;if(shareLoc&&!c&&peer)m.p=1;lobPub(m)}
+function lobLeave(){lob.seen.delete(lob.myLid);if(shareLoc)lobAnnounce();else lobPub({i:lob.myLid,c:''});campsUI()}
 function lobStart(){
  if(typeof mqtt==='undefined'||!online||lob.clients.length)return;
  lob.clients=BROKERS.map(url=>{
@@ -3587,15 +3817,56 @@ function lobStart(){
    if(!m||typeof m!=='object')return;
    if(m.q){if(Date.now()-lob.lastAns>1500)setTimeout(lobAnnounce,Math.random()*1500);return}
    if(typeof m.i!=='string'||m.i.length>20)return;
-   if(m.c&&CAMPMAP[m.c])lob.seen.set(m.i,{c:m.c,t:Date.now()});else lob.seen.delete(m.i);
-   campsDirty()});
+   if((m.c&&CAMPMAP[m.c])||okDev(m.d))lob.seen.set(m.i,{c:CAMPMAP[m.c]?m.c:'',d:okDev(m.d)?m.d:'',t:Date.now()});else lob.seen.delete(m.i);
+   campsDirty();if(okDev(m.d)&&friends[m.d])friendsUI()});
   c.on('error',()=>{});return c});
  setInterval(lobAnnounce,15000);
  setInterval(campsUI,5000);
 }
+
+/* ---------- profiles + friends ---------- */
+let prof={bio:'',camp:'',sw:'',ros:''},shareLoc=true,friends={};
+try{prof=Object.assign(prof,JSON.parse(localStorage.getItem('wt-prof')||'{}'))}catch(e){}
+try{shareLoc=localStorage.getItem('wt-share')!=='0'}catch(e){}
+try{friends=JSON.parse(localStorage.getItem('wt-friends')||'{}')||{}}catch(e){}
+const SWING={on:'On swing',off:'Off swing',no:'Not FIFO'};
+function vProf(x){if(!x||typeof x!=='object')return null;return {bio:cleanTxt(x.bio,80),camp:CAMPMAP[x.camp]?x.camp:'',sw:SWING[x.sw]?x.sw:'',ros:cleanTxt(x.ros,8)}}
+function profLine(pf){if(!pf)return '';const a=[pf.camp?chLabel(pf.camp):'',SWING[pf.sw]||'',pf.ros?pf.ros+' roster':''].filter(Boolean).join(' · ');return [a,pf.bio].filter(Boolean).join('\n')}
+function saveProf(){prof=vProf({bio:$('pfBio').value,camp:$('pfCamp').value,sw:$('pfSwing').value,ros:$('pfRos').value});try{localStorage.setItem('wt-prof',JSON.stringify(prof))}catch(e){}if(peer)hello()}
+$('pfCamp').insertAdjacentHTML('beforeend',[...CAMPS].sort((a,b)=>a.n.localeCompare(b.n)).map(c=>'<option value="'+c.s+'">'+esc(c.n)+'</option>').join(''));
+$('pfBio').value=prof.bio||'';$('pfCamp').value=prof.camp||'';$('pfSwing').value=prof.sw||'';$('pfRos').value=prof.ros||'';
+for(const id of ['pfBio','pfRos'])$(id).addEventListener('change',saveProf);
+for(const id of ['pfCamp','pfSwing'])$(id).addEventListener('change',saveProf);
+$('shareSw').setAttribute('aria-checked',shareLoc);
+$('shareSw').addEventListener('click',()=>{shareLoc=!shareLoc;$('shareSw').setAttribute('aria-checked',shareLoc);try{localStorage.setItem('wt-share',shareLoc?'1':'0')}catch(e){}if(!shareLoc)lobPub({i:lob.myLid,c:''});lobAnnounce()});
+function saveFriends(){try{localStorage.setItem('wt-friends',JSON.stringify(friends))}catch(e){}friendsUI()}
+function addFriend(d,name,av){if(!okDev(d))return;friends[d]={name:name||'Someone',av:av||''};saveFriends()}
+function dropFriend(d){delete friends[d];saveFriends()}
+function friendWhere(d){const now=Date.now();let best=null;for(const v of lob.seen.values())if(v.d===d&&now-v.t<45000&&(!best||v.c))best=v;return best}
+function friendsUI(){
+ const ul=$('frList'),ks=Object.keys(friends);if(!ul)return;$('frNote').hidden=ks.length>0;
+ // keep names and characters fresh from whoever is on the channel now
+ for(const p of peers.values())if(p.dev&&friends[p.dev]&&(friends[p.dev].name!==p.name||friends[p.dev].av!==p.av)&&p.name){friends[p.dev]={name:p.name,av:p.av||''};try{localStorage.setItem('wt-friends',JSON.stringify(friends))}catch(e){}}
+ const rows=ks.map(d=>{const w=friendWhere(d),here=[...peers.values()].some(p=>p.dev===d);return {d,f:friends[d],w,here,on:here||!!w}}).sort((a,b)=>b.on-a.on||a.f.name.localeCompare(b.f.name));
+ const sig=JSON.stringify(rows.map(x=>[x.d,x.f.name,x.f.av,x.here,x.w&&x.w.c]));if(ul.dataset.sig===sig)return;ul.dataset.sig=sig;ul.textContent='';
+ for(const x of rows){const li=document.createElement('li');const b=document.createElement('button');b.type='button';b.className='fr';
+  const a=document.createElement('span');a.className='fra';a.innerHTML=avSVG(x.f.av,'sm');
+  const t=document.createElement('span');t.className='frt';const nm=document.createElement('b');nm.textContent=x.f.name;const st=document.createElement('small');
+  st.textContent=x.here?'On this channel with you':x.w&&x.w.c?'On '+chLabel(x.w.c):x.w?'Online':'Offline';
+  t.append(nm,st);const dot=document.createElement('i');dot.className='frd'+(x.on?' on':'');b.append(a,t,dot);
+  b.addEventListener('click',()=>friendSheet(x.d));li.append(b);ul.append(li)}
+}
+function friendSheet(d){
+ const f=friends[d];if(!f)return;const w=friendWhere(d),here=[...peers].find(([,p])=>p.dev===d),btns=[];
+ if(here){personSheet(here[0]);return}
+ if(w&&w.c&&!(peer&&channel===w.c))btns.push({label:'Join them on '+chLabel(w.c),cls:'go',fn:()=>{const n=$('nm');if(!clean(n.value))n.value=myName||'';joinChannel(w.c)}});
+ btns.push({label:'Remove friend',fn:()=>dropFriend(d)},{label:'Close'});
+ showSheet({av:f.av,title:f.name,text:w&&w.c?'On '+chLabel(w.c)+' now.':w?'Online, not on a camp channel.':'Offline right now.',buttons:btns});
+}
+setInterval(friendsUI,5000);friendsUI();
 function campCounts(){
  const now=Date.now(),n={};
- for(const [i,v] of lob.seen){if(now-v.t>45000){lob.seen.delete(i);continue}n[v.c]=(n[v.c]||0)+1}
+ for(const [i,v] of lob.seen){if(now-v.t>45000){lob.seen.delete(i);continue}if(v.c)n[v.c]=(n[v.c]||0)+1}
  return n;
 }
 let campT=0;function campsDirty(){if(!campT)campT=setTimeout(()=>{campT=0;campsUI()},400)}
@@ -3614,7 +3885,7 @@ function campsUI(){
  $('campNone').hidden=list.length>0;
  $('camps').innerHTML=list.map(c=>'<li><button class="camp" type="button" data-s="'+c.s+'"><span class="crank">'+c.r+'</span><span class="cinfo"><b>'+esc(c.n)+'</b><small>'+(c.my?'<em>Your camp</em> · ':'')+c.a+' · '+c.b.toLocaleString()+' beds</small></span><span class="cpill'+(c.o?' live':'')+'"><i></i>'+(c.o?c.o+' online':(on?'Quiet':'–'))+'</span></button></li>').join('');
 }
-for(const f of ['feed','subFeed']){$(f).addEventListener('click',e=>{const m=e.target.closest('.msg[data-uid]');if(m)msgTap(m)});$(f).addEventListener('keydown',e=>{const m=e.target.closest('.msg[data-uid]');if(m&&e.key==='Enter')msgTap(m)})}
+for(const f of ['feed','subFeed']){$(f).addEventListener('click',e=>{const im=e.target.closest('.mimg');if(im){viewPhoto(im.src);return}const c=e.target.closest('.rxc');if(c){const m=c.closest('.msg');if(m)react(m.dataset.mid,c.dataset.e);return}const m=e.target.closest('.msg[data-uid],.msg.me[data-mid]');if(m)msgTap(m)});$(f).addEventListener('keydown',e=>{const m=e.target.closest('.msg[data-uid],.msg.me[data-mid]');if(m&&e.key==='Enter')msgTap(m)})}
 blockedUI();
 $('camps').addEventListener('click',e=>{const b=e.target.closest('.camp');if(b)joinChannel(b.dataset.s)});
 campsUI();lobStart();
@@ -3699,9 +3970,11 @@ $('andClose').addEventListener('click',()=>$('andInstall').hidden=true);
 /* ---------- app tabs ---------- */
 function goTab(t){
  for(const v of document.querySelectorAll('.view'))v.hidden=v.id!=='v-'+t;
- const nt=t==='sub'?'topics':t==='invite'?'crew':t;if(t!=='sub')curSub=null;
+ const nt=t==='sub'?'topics':(t==='invite'||t==='dm')?'crew':t;if(t!=='dm')dmWith=t==='dm'?dmWith:null;if(t!=='sub')curSub=null;
  for(const b of document.querySelectorAll('.tabs button')){if(b.dataset.tab===nt)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')}
  try{sessionStorage.setItem('wt-tab',t)}catch(e){}
+ if(t==='radio')setTimeout(clearUnread,0);
+ if(t==='crew'&&typeof friendsUI==='function')friendsUI();
  window.scrollTo(0,0);
 }
 document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('button[data-tab]');if(b)goTab(b.dataset.tab)});
@@ -3709,6 +3982,7 @@ for(const b of document.querySelectorAll('[data-go]'))b.addEventListener('click'
 $('hdrChip').addEventListener('click',()=>goTab(peer?'crew':'radio'));
 $('joinAv').addEventListener('click',()=>goTab('me'));
 $('micChip').addEventListener('click',()=>$('micSw').click());
+$('againBtn').addEventListener('click',sayAgain);
 {let t='radio';try{t=sessionStorage.getItem('wt-tab')||'radio'}catch(e){}if(t!=='me')t='radio';goTab(t)}
 
 $('pvEnd').addEventListener('click',()=>{if(privOn())onRowTap(priv.id)});
@@ -3722,7 +3996,9 @@ $('alertBtn').addEventListener('click',()=>{try{Notification.requestPermission()
 alertUI();
 
 /* chat + topics wiring */
-$('chatForm').addEventListener('submit',e=>{e.preventDefault();sendChat($('chatIn').value);$('chatIn').value=''});
+$('chatForm').addEventListener('submit',e=>{e.preventDefault();sendChat($('chatIn').value);$('chatIn').value='';$('atBox').hidden=true});
+$('chatIn').addEventListener('input',atSuggest);
+$('feed').addEventListener('scroll',()=>{if(nearBottom($('feed')))clearUnread()},{passive:true});$('chatIn').addEventListener('blur',()=>setTimeout(()=>$('atBox').hidden=true,150));
 $('subForm').addEventListener('submit',e=>{e.preventDefault();if(curSub)sendCmt(curSub,$('subIn').value);$('subIn').value=''});
 $('feed').addEventListener('scroll',()=>{if(nearBottom($('feed')))$('newMsg').hidden=true});
 $('newMsg').addEventListener('click',()=>{const f=$('feed');f.scrollTop=f.scrollHeight;$('newMsg').hidden=true});
