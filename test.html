@@ -167,7 +167,7 @@ body.joined #joinCard{display:none}
 .fromlink{margin-top:12px;padding:12px;border-radius:12px;background:#1f3a26;border:1px solid #3bd15a55}.fromlink .btn.go{margin-top:10px}
 
 .btn.warn{color:#ff7b7b;border-color:#ff7b7b66}.btn.go.warnfill{background:#e5484d;color:#fff;border-color:#e5484d}
-.msg[data-uid]{cursor:pointer}
+.msg[data-uid]{cursor:pointer;border-radius:10px}.msg[data-uid]:active{background:#ffffff0f}.msg[data-uid]:focus-visible{outline:2px solid #fff}
 .sub.hid{opacity:.5}
 .blist{list-style:none;margin:8px 0 0;padding:0}.blist li{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:52px;border-top:1px solid #36393d}
 .btn.sm{width:auto;min-height:40px;padding:0 16px;margin:0}
@@ -3069,6 +3069,7 @@ function saveBlocks(){try{localStorage.setItem('wt-block',JSON.stringify(blocked
 function refreshContent(){renderFeed($('feed'),chat);topicsUI(true);if(curSub)openSub(curSub,true);blockedUI();render()}
 function addReport(tg,by){if(!okDev(tg)||!okDev(by))return false;let x=reports.get(tg);if(!x){x=new Set();reports.set(tg,x)}if(x.has(by))return false;const was=chanMuted(tg);x.add(by);return !was&&chanMuted(tg)}
 function onReport(tg,by){if(addReport(tg,by)){const id=[...peers].find(([,p])=>p.dev===tg);if(id)id[1].talk=false;refreshContent();sysLine((id?(id[1].name||'Someone'):'Someone')+' was muted by the channel after reports.')}}
+function blockDev(d,name){if(!okDev(d))return;blocked[d]=name||'Someone';saveBlocks();const e=[...peers].find(([,p])=>p.dev===d);if(e)block(e[0]);else refreshContent()}
 function block(id){const d=devOf(id);if(!d)return;blocked[d]=pname(id);saveBlocks();const p=peers.get(id);if(p)p.talk=false;
  if(priv&&priv.id===id){if(priv.st==='active')endPrivate(true);else privGone(id)}refreshContent()}
 function unblock(d){delete blocked[d];saveBlocks();refreshContent()}
@@ -3086,6 +3087,19 @@ function reportSheet(id){
  const n=pname(id),d=devOf(id);
  showSheet({av:pav(id),title:'Report '+n+'?',text:'Use this for abuse, threats, harassment or spam. If '+repLimit()+' people on this channel report the same person, they\'re muted and hidden for everyone. Reporting also blocks them for you.',
   buttons:[{label:'Report and block',cls:'go warnfill',fn:()=>{const hit=addReport(d,MYDEV);sendJSON({t:'rep',tg:d,d:MYDEV});pushBoard();block(id);if(hit)sysLine(n+' was muted by the channel after reports.');showSheet({title:'Thanks, reported',text:n+' is blocked for you. If others report them too, they\'ll be muted for everyone.'})}},{label:'Cancel'}]});
+}
+function offSheet(d,name,av){
+ const isB=!!blocked[d],btns=[{label:isB?'Unblock':'Block',fn:()=>isB?unblock(d):blockDev(d,name)}];
+ if(!reports.get(d)?.has(MYDEV))btns.push({label:'Report',cls:'ghost warn',fn:()=>showSheet({av,title:'Report '+name+'?',text:'Use this for abuse, threats, harassment or spam. If '+repLimit()+' people on this channel report the same person, they\'re muted and hidden for everyone. Reporting also blocks them for you.',
+  buttons:[{label:'Report and block',cls:'go warnfill',fn:()=>{addReport(d,MYDEV);sendJSON({t:'rep',tg:d,d:MYDEV});pushBoard();blockDev(d,name);showSheet({title:'Thanks, reported',text:name+' is blocked for you.'})}},{label:'Cancel'}]})});
+ btns.push({label:'Close',cls:'ghost'});
+ showSheet({av,title:name,text:(isB?'Blocked. ':'')+'Not on the channel right now, so you can\'t chat privately.',buttons:btns});
+}
+function msgTap(el){
+ if(!peer)return;const id=el.dataset.uid,d=el.dataset.d;
+ if(id&&peers.has(id)){personSheet(id);return}
+ const e=d&&[...peers].find(([,p])=>p.dev===d);if(e){personSheet(e[0]);return}
+ if(okDev(d)&&d!==MYDEV)offSheet(d,el.dataset.n||'Someone',el.dataset.av||'');
 }
 function blockedUI(){
  const ul=$('blockList'),ks=Object.keys(blocked);$('blockCard').hidden=!ks.length;ul.textContent='';
@@ -3247,7 +3261,7 @@ function createSub(title,dur){
 
 /* rendering: compact rows like a livestream chat */
 function msgEl(m,mine){
- const row=document.createElement('div');row.className='msg'+(mine?' me':'');if(!mine&&m.uid)row.dataset.uid=m.uid;
+ const row=document.createElement('div');row.className='msg'+(mine?' me':'');if(!mine&&(m.uid||m.d)){row.dataset.uid=m.uid||'';if(m.d)row.dataset.d=m.d;row.dataset.n=m.name;row.dataset.av=m.av||'';row.tabIndex=0;row.setAttribute('role','button');row.setAttribute('aria-label','Options for '+m.name)}
  const a=document.createElement('span');a.className='mav';a.innerHTML=avSVG(m.av||'','');
  const b=document.createElement('span');b.className='mb';
  const n=document.createElement('span');n.className='mn';n.textContent=m.name;
@@ -3600,7 +3614,7 @@ function campsUI(){
  $('campNone').hidden=list.length>0;
  $('camps').innerHTML=list.map(c=>'<li><button class="camp" type="button" data-s="'+c.s+'"><span class="crank">'+c.r+'</span><span class="cinfo"><b>'+esc(c.n)+'</b><small>'+(c.my?'<em>Your camp</em> · ':'')+c.a+' · '+c.b.toLocaleString()+' beds</small></span><span class="cpill'+(c.o?' live':'')+'"><i></i>'+(c.o?c.o+' online':(on?'Quiet':'–'))+'</span></button></li>').join('');
 }
-for(const f of ['feed','subFeed'])$(f).addEventListener('click',e=>{const m=e.target.closest('.msg[data-uid]');if(m&&peers.has(m.dataset.uid))personSheet(m.dataset.uid)});
+for(const f of ['feed','subFeed']){$(f).addEventListener('click',e=>{const m=e.target.closest('.msg[data-uid]');if(m)msgTap(m)});$(f).addEventListener('keydown',e=>{const m=e.target.closest('.msg[data-uid]');if(m&&e.key==='Enter')msgTap(m)})}
 blockedUI();
 $('camps').addEventListener('click',e=>{const b=e.target.closest('.camp');if(b)joinChannel(b.dataset.s)});
 campsUI();lobStart();
